@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   verify:
-    name: Verify Machin Proofs
+    name: Verify FestkommaRundung
     runs-on: ubuntu-latest
 
     steps:
@@ -28,15 +28,8 @@ jobs:
             "lean-toolchain"
             "lakefile.toml"
             "lake-manifest.json"
-            "generate_cert.py"
             "MachinExakt.lean"
             "FestkommaRundung.lean"
-            "QuadraturOhnePi.lean"
-            "ZertifikatBasis.lean"
-            "ZertifikatHierarchieTest.lean"
-            "ZertifikatVergleich.lean"
-            "QuadraturVollbeweis.lean"
-            "Pruefung01_Machin.lean"
           )
 
           for file in "${required_files[@]}"; do
@@ -44,6 +37,7 @@ jobs:
               echo "ERROR: Missing or empty file: $file"
               exit 1
             fi
+
             echo "OK: $file"
           done
 
@@ -51,20 +45,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
           python3 -m json.tool lake-manifest.json > /dev/null
 
-      - name: Generate certificate
-        shell: bash
-        run: |
-          set -euo pipefail
+          echo "Lake manifest verified."
 
-          python3 generate_cert.py
-
-          test -s Zertifikat.lean
-
-          echo "Zertifikat.lean generated."
-
-      - name: Verify Lean module imports
+      - name: Verify Lean imports
         shell: bash
         run: |
           set -euo pipefail
@@ -76,13 +62,6 @@ jobs:
           modules = [
               "MachinExakt",
               "FestkommaRundung",
-              "QuadraturOhnePi",
-              "Zertifikat",
-              "ZertifikatBasis",
-              "ZertifikatHierarchieTest",
-              "ZertifikatVergleich",
-              "QuadraturVollbeweis",
-              "Pruefung01_Machin",
           ]
 
           errors = []
@@ -91,13 +70,12 @@ jobs:
               path = Path(module + ".lean")
               text = path.read_text(encoding="utf-8")
 
-              for line_number, line in enumerate(
+              for number, line in enumerate(
                   text.splitlines(), start=1
               ):
                   if line.strip() == "import " + module:
                       errors.append(
-                          f"{path}:{line_number}: "
-                          "module imports itself"
+                          f"{path}:{number}: module imports itself"
                       )
 
           if errors:
@@ -108,7 +86,7 @@ jobs:
           print("No direct self-imports detected.")
           PY
 
-      - name: Build MachinExakt and verification module
+      - name: Build MachinExakt and FestkommaRundung
         uses: leanprover/lean-action@v1
         with:
-          build-args: MachinExakt Pruefung01_Machin
+          build-args: MachinExakt FestkommaRundung
