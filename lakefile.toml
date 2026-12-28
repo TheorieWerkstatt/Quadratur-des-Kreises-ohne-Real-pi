@@ -1,14 +1,8 @@
-name = "QuadraturOhnePi"
+name = "Quadratur-des-Kreises-ohne-Real-pi"
 version = "0.1.0"
-keywords = ["math", "lean4", "geometry", "formal-verification"]
+keywords = ["math"]
 
-defaultTargets = [
-  "QuadraturOhnePi",
-  "Zertifikat",
-  "MachinExakt",
-  "FestkommaRundung",
-  "ZertifikatVergleich"
-]
+defaultTargets = ["ZertifikatVortest"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -32,7 +26,4 @@ name = "MachinExakt"
 name = "FestkommaRundung"
 
 [[lean_lib]]
-name = "ZertifikatVergleich"
-
-[[lean_lib]]
-name = "QuadraturVollbeweis"
+name = "ZertifikatVortest"
