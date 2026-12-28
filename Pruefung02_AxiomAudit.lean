@@ -1,0 +1,21 @@
+import MachinExakt
+import FestkommaRundung
+import ZertifikatBasis
+import QuadraturOhnePi
+import ZertifikatVortest
+import ZertifikatHierarchieTest
+
+-- Axiom-Audit fuer die im CI-Protokoll nachgewiesenen Kernmodule.
+#print axioms MachinExakt.machin_pi_exact
+#print axioms MachinExakt.pi_exact_interval_soundness
+#print axioms FestkommaRundung.piLowerScaledZ_le
+#print axioms FestkommaRundung.piUpperMachin_le_scaledZ
+#print axioms ZertifikatBasis.sumLoZ_step_add
+#print axioms ZertifikatBasis.sumHiZ_step_add
+#print axioms QuadraturOhnePi.teil_A_kreisflaeche_und_quadratseite
+#print axioms QuadraturOhnePi.teil_B_kettenbruch_sprunggarantie
+#print axioms QuadraturOhnePi.teil_C_sicherheitskorridor_761
+#print axioms QuadraturOhnePi.teil_D_sicherheitskorridor_10000
+#print axioms QuadraturOhnePi.teil_E_archimedische_spirale_hoehensatz
+#print axioms ZertifikatVortest.test_machin_aggregation
+#print axioms QuadraturHierarchie.agg_40
