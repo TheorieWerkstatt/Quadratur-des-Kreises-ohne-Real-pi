@@ -1,0 +1,12 @@
+import QuadraturVollbeweis
+
+-- Abschliessender transitiver Axiom-Audit.
+#print axioms QuadraturVollbeweis.real_pi_instanz
+#print axioms QuadraturVollbeweis.real_pi_teil_C_sicherheitskorridor_761
+#print axioms QuadraturVollbeweis.real_pi_teil_D_sicherheitskorridor_10000
+#print axioms QuadraturVollbeweis.real_pi_teil_E_archimedische_spirale_hoehensatz
+
+-- Grundlegende, bereits zuvor gepruefte Aussagen.
+#print axioms QuadraturOhnePi.teil_A_kreisflaeche_und_quadratseite
+#print axioms QuadraturOhnePi.teil_B_kettenbruch_sprunggarantie
+#print axioms MachinExakt.pi_exact_interval_soundness
