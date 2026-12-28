@@ -9,4 +9,7 @@ scope = "leanprover-community"
 rev = "v4.14.0"
 
 [[lean_lib]]
+name = "MachinExakt"
+
+[[lean_lib]]
 name = "Pruefung01_Machin"
