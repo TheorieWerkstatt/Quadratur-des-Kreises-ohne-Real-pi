@@ -408,7 +408,7 @@ theorem machin_pi_exact :
 
   linarith
 
--- Korrigierte rationale Pi-Intervallschranken
+-- Korrigierte Pi-Intervallschranken
 
 theorem pi_exact_interval_soundness
     (N1 N2 : ℕ) :
@@ -423,16 +423,22 @@ theorem pi_exact_interval_soundness
   obtain ⟨h239_lower, h239_upper⟩ :=
     arctanInv_bounds 239 (by decide) N2
 
+  simp only [
+    arctanInvLower,
+    arctanInvUpper
+  ] at h5_lower h5_upper h239_lower h239_upper
+
   rw [machin_pi_exact]
 
-  dsimp [
+  simp only [
     piLowerMachin,
     piUpperMachin,
     arctanInvLower,
-    arctanInvUpper
+    arctanInvUpper,
+    Rat.cast_sub,
+    Rat.cast_mul,
+    Rat.cast_ofNat
   ]
-
-  push_cast
 
   constructor
 
