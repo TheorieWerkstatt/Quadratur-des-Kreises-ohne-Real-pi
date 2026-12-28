@@ -17,11 +17,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify toolchain configuration
+      - name: Verify toolchain and Lake manifest
         shell: bash
         run: |
+          set -euo pipefail
           test -f lean-toolchain
           cat lean-toolchain
+          ls -l lake-manifest.json
+          git ls-files lake-manifest.json
+          test -s lake-manifest.json
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -30,29 +34,6 @@ jobs:
 
       - name: Generate high-precision certificate (Zertifikat.lean)
         run: python3 generate_cert.py
-
-      - name: Install elan toolchain only
-        uses: leanprover/lean-action@v1
-        with:
-          auto-config: false
-          build: false
-          test: false
-          lint: false
-          mk_all-check: false
-          use-mathlib-cache: false
-          use-github-cache: false
-          check-reservoir-eligibility: false
-          leanchecker: false
-          lean4checker: false
-          lake-check: false
-          nanoda: false
-          axiom-audit: false
-
-      - name: Generate lake-manifest.json
-        shell: bash
-        run: |
-          lake update
-          test -f lake-manifest.json
 
       - name: Build and verify Lean 4 proofs
         uses: leanprover/lean-action@v1
