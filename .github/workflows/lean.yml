@@ -1,0 +1,23 @@
+name: Lean Projektverifikation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify Lean Modules
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Projektdateien prüfen
+        shell: bash
+        run: |
+          set -euo pipefail
