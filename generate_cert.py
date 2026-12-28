@@ -9,7 +9,11 @@ Lizenz:  CC BY-NC 4.0 (https://creativecommons.org)
 Copyright (c) 2026 Arton Duraku
 """
 
+import sys
 from decimal import Decimal, getcontext, ROUND_FLOOR, ROUND_CEILING
+
+if hasattr(sys, "set_int_max_str_digits"):
+    sys.set_int_max_str_digits(0)
 
 def arctan_inv(m: int, prec: int) -> Decimal:
     """Berechnet arctan(1/m) mit garantierter Genauigkeit über alternierende Taylorreihe."""
@@ -40,6 +44,10 @@ def main() -> None:
     scale_pi = Decimal(10) ** scale_pi_exp
 
     pi_lo_num = int((pi_exact * scale_pi).to_integral_value(rounding=ROUND_FLOOR)) - 2
+    if hasattr(sys, "get_int_max_str_digits"):
+        print("Python integer limit:", sys.get_int_max_str_digits())
+    print("pi_lo_num digits:", len(str(pi_lo_num)))
+
     pi_hi_num = int((pi_exact * scale_pi).to_integral_value(rounding=ROUND_CEILING)) + 2
 
     # 761-Stellen-Zertifikat (für pi/4 * 100 = 25 * pi)
