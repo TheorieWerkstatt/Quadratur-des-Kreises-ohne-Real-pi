@@ -47,6 +47,17 @@ jobs:
       - name: Generate high-precision certificate (Zertifikat.lean)
         run: python3 generate_cert.py
 
+      - name: Diagnose Mathlib imports
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Real sqrt modules:"
+          find .lake/packages/mathlib/Mathlib -iname '*Sqrt*.lean' -print || true
+          echo "Interval integral modules:"
+          find .lake/packages/mathlib/Mathlib -path '*IntervalIntegral*' -name '*.lean' -print || true
+          echo "FundThmCalculus modules:"
+          find .lake/packages/mathlib/Mathlib -iname '*FundThmCalculus*.lean' -print || true
+
       - name: Build and verify Lean 4 proofs
         uses: leanprover/lean-action@v1
         with:
