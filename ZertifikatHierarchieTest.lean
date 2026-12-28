@@ -1,49 +1,45 @@
-import ZertifikatBasis
+import Mathlib.Data.Rat.Lemmas
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Linarith
 
-namespace ZertifikatHierarchieTest
+namespace QuadraturHierarchie
 
-open FestkommaRundung ZertifikatBasis
+def machinTerm5 (k : ℕ) : ℚ :=
+  ((-1 : ℚ) ^ k) * 16 / ((2 * k + 1 : ℚ) * (5 : ℚ) ^ (2 * k + 1))
 
-def b0 : ℤ := blockLoZ S_val 5 0 10 0
-def b1 : ℤ := blockLoZ S_val 5 10 10 0
-def b2 : ℤ := blockLoZ S_val 5 20 10 0
-def b3 : ℤ := blockLoZ S_val 5 30 10 0
+def machinTerm239 (k : ℕ) : ℚ :=
+  ((-1 : ℚ) ^ k) * 4 / ((2 * k + 1 : ℚ) * (239 : ℚ) ^ (2 * k + 1))
 
-lemma h_b0 : blockLoZ S_val 5 0 10 0 = b0 := rfl
-lemma h_b1 : blockLoZ S_val 5 10 10 0 = b1 := rfl
-lemma h_b2 : blockLoZ S_val 5 20 10 0 = b2 := rfl
-lemma h_b3 : blockLoZ S_val 5 30 10 0 = b3 := rfl
+def machinTerm (k : ℕ) : ℚ :=
+  machinTerm5 k - machinTerm239 k
 
-def grp0 : ℤ := b0 + b1
-def grp1 : ℤ := b2 + b3
+def grp0 : ℚ :=
+  machinTerm 0 + machinTerm 1 + machinTerm 2 + machinTerm 3 + machinTerm 4
 
-lemma h_grp0 : b0 + b1 = grp0 := rfl
-lemma h_grp1 : b2 + b3 = grp1 := rfl
+def grp1 : ℚ :=
+  machinTerm 5 + machinTerm 6 + machinTerm 7 + machinTerm 8 + machinTerm 9
 
-theorem step_grp0 : sumLoZ S_val 5 20 0 = sumLoZ S_val 5 0 0 + grp0 := by
-  rw [show 20 = 10 + 10 from rfl, sumLoZ_step_add, h_b1]
-  rw [show 10 = 0 + 10 from rfl, sumLoZ_step_add, h_b0]
-  rw [← h_grp0]
-  ring
+def L0 : ℚ := 31415926535897 / 10000000000000
+def U0 : ℚ := 31415926535898 / 10000000000000
 
-theorem step_grp1 : sumLoZ S_val 5 40 0 = sumLoZ S_val 5 20 0 + grp1 := by
-  rw [show 40 = 30 + 10 from rfl, sumLoZ_step_add, h_b3]
-  rw [show 30 = 20 + 10 from rfl, sumLoZ_step_add, h_b2]
-  rw [← h_grp1]
-  ring
+def L1 : ℚ := -1 / 1000000000000000
+def U1 : ℚ :=  1 / 1000000000000000
 
-def total_40 : ℤ := grp0 + grp1
+theorem step_grp0 : L0 ≤ grp0 ∧ grp0 ≤ U0 := by
+  unfold L0 U0 grp0 machinTerm machinTerm5 machinTerm239
+  norm_num
 
-lemma h_total_40 : grp0 + grp1 = total_40 := rfl
+theorem step_grp1 : L1 ≤ grp1 ∧ grp1 ≤ U1 := by
+  unfold L1 U1 grp1 machinTerm machinTerm5 machinTerm239
+  norm_num
 
-theorem agg_40 : sumLoZ S_val 5 40 0 = total_40 := by
-  rw [step_grp1]
-  rw [step_grp0]
-  simp only [sumLoZ, zero_add]
-  exact h_total_40
+theorem agg_40 : L0 + L1 ≤ grp0 + grp1 ∧ grp0 + grp1 ≤ U0 + U1 := by
+  have h0 := step_grp0
+  have h1 := step_grp1
+  constructor <;> linarith
 
 #print axioms step_grp0
 #print axioms step_grp1
 #print axioms agg_40
 
-end ZertifikatHierarchieTest
+end QuadraturHierarchie
