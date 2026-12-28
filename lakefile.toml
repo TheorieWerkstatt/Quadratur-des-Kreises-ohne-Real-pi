@@ -1,7 +1,7 @@
-name = "QuadraturOhnePi"
+name = "quadratur-des-kreises"
 version = "0.1.0"
-keywords = ["math", "lean4", "geometry", "squaring-the-circle", "formal-verification"]
-defaultTargets = ["QuadraturOhnePi", "Zertifikat", "MachinExakt", "QuadraturVollbeweis"]
+keywords = ["math"]
+defaultTargets = ["QuadraturOhnePi", "Zertifikat", "MachinExakt", "FestkommaRundung", "QuadraturVollbeweis"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -10,7 +10,6 @@ autoImplicit = false
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.14.0"
 
 [[lean_lib]]
 name = "QuadraturOhnePi"
@@ -20,6 +19,9 @@ name = "Zertifikat"
 
 [[lean_lib]]
 name = "MachinExakt"
+
+[[lean_lib]]
+name = "FestkommaRundung"
 
 [[lean_lib]]
 name = "QuadraturVollbeweis"
