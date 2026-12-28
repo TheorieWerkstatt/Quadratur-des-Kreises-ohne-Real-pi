@@ -1,9 +1,18 @@
-/.lake
-/build
-lake-packages
+# Lean 4 / Lake
+/.lake/
+/build/
+/lake-packages/
+/Zertifikat.lean
+
+# Lean-Kompilierungsdateien
 *.olean
 *.ilean
 *.trace
+
+# Python
 __pycache__/
 *.py[cod]
+
+# Betriebssystem
 .DS_Store
+Thumbs.db
