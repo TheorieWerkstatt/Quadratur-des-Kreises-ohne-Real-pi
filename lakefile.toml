@@ -38,3 +38,5 @@ name = "ZertifikatVergleich"
 name = "QuadraturVollbeweis"
 [[lean_lib]]
 name = "Pruefung01_Machin"
+[[lean_lib]]
+name = "ProjektPruefung05"
