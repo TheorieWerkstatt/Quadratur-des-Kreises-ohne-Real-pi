@@ -408,7 +408,7 @@ theorem machin_pi_exact :
 
   linarith
 
--- Rationale Pi-Intervallschranken
+-- Korrigierte rationale Pi-Intervallschranken
 
 theorem pi_exact_interval_soundness
     (N1 N2 : ℕ) :
@@ -417,10 +417,10 @@ theorem pi_exact_interval_soundness
     (piUpperMachin N1 N2 : ℝ) >
       Real.pi := by
 
-  have h5 :=
+  obtain ⟨h5_lower, h5_upper⟩ :=
     arctanInv_bounds 5 (by decide) N1
 
-  have h239 :=
+  obtain ⟨h239_lower, h239_upper⟩ :=
     arctanInv_bounds 239 (by decide) N2
 
   rw [machin_pi_exact]
@@ -434,7 +434,11 @@ theorem pi_exact_interval_soundness
 
   push_cast
 
-  constructor <;> linarith
+  constructor
+
+  · linarith [h5_lower, h239_upper]
+
+  · linarith [h5_upper, h239_lower]
 
 -- Axiom-Audit
 
