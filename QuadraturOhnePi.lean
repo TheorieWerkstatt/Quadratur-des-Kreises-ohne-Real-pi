@@ -5,6 +5,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Omega
 
 /-
 Quadratur des Kreises – Konstruktive Verifikation (10.000 Stellen, ohne Real.pi)
@@ -103,6 +104,22 @@ theorem teil_B_kettenbruch_sprunggarantie :
     (25 * pi_approx_1 - 25 * pi_approx_2) = 25 / 791 := by
   intro pi_approx_1 pi_approx_2
   constructor <;> norm_num [pi_approx_1, pi_approx_2]
+
+-- ============================================================================
+-- SYMBOLISCHE ZEHNERPOTENZ-ZERLEGUNGEN (Vermeidet 10.020-stellige Auswertung)
+-- ============================================================================
+
+private lemma pow_ten_761_split :
+    (10 : ℝ) ^ (10020 - 761) * (10 : ℝ) ^ 761 = (10 : ℝ) ^ 10020 := by
+  rw [← pow_add]
+  congr 1
+  omega
+
+private lemma pow_ten_10000_split :
+    (10 : ℝ) ^ (10020 - 10000) * (10 : ℝ) ^ 10000 = (10 : ℝ) ^ 10020 := by
+  rw [← pow_add]
+  congr 1
+  omega
 -- ============================================================================
 -- TEIL C: Sicherheitskorridor für 761 Stellen (< 1 / (100 * 10^761) * d^2)
 -- ============================================================================
@@ -123,8 +140,8 @@ theorem teil_C_sicherheitskorridor_761
                  (cert.prozent_761_rat : ℝ) := by
       dsimp [QuadraturZertifikat.prozent_761_rat]
       push_cast
+      rw [← pow_ten_761_split]
       field_simp
-      rw [mul_assoc, ← pow_add]
     have h_rhs : ((25 * cert.pi_lo_num : ℕ) : ℝ) / (10 : ℝ) ^ 10020 = 25 * (cert.pi_lower : ℝ) := by
       dsimp [QuadraturZertifikat.pi_lower]
       rw [cert.cert_scale_eq]
@@ -145,8 +162,8 @@ theorem teil_C_sicherheitskorridor_761
                  (cert.prozent_761_rat : ℝ) + 1 / ((10 : ℝ) ^ 761) := by
       dsimp [QuadraturZertifikat.prozent_761_rat]
       push_cast
+      rw [← pow_ten_761_split]
       field_simp
-      rw [mul_assoc, ← pow_add]
     rw [h_lhs, h_rhs] at h_div
     exact h_div
   have h_unten : (cert.prozent_761_rat : ℝ) ≤ 25 * pi_k.val := by linarith [pi_k.h_lower]
@@ -188,8 +205,8 @@ theorem teil_D_sicherheitskorridor_10000
                  (cert.prozent_10k_rat : ℝ) := by
       dsimp [QuadraturZertifikat.prozent_10k_rat]
       push_cast
+      rw [← pow_ten_10000_split]
       field_simp
-      rw [mul_assoc, ← pow_add]
     have h_rhs : ((25 * cert.pi_lo_num : ℕ) : ℝ) / (10 : ℝ) ^ 10020 = 25 * (cert.pi_lower : ℝ) := by
       dsimp [QuadraturZertifikat.pi_lower]
       rw [cert.cert_scale_eq]
@@ -210,8 +227,8 @@ theorem teil_D_sicherheitskorridor_10000
                  (cert.prozent_10k_rat : ℝ) + 1 / ((10 : ℝ) ^ 10000) := by
       dsimp [QuadraturZertifikat.prozent_10k_rat]
       push_cast
+      rw [← pow_ten_10000_split]
       field_simp
-      rw [mul_assoc, ← pow_add]
     rw [h_lhs, h_rhs] at h_div
     exact h_div
   have h_unten : (cert.prozent_10k_rat : ℝ) ≤ 25 * pi_k.val := by linarith [pi_k.h_lower]
