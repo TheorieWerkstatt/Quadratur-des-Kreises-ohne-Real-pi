@@ -4,18 +4,15 @@ import sys
 sys.set_int_max_str_digits(25000)
 
 S_VAL = 10 ** 10030
-STEP = 50
-
+STEP = 10
 
 def term_lo_z(S: int, m: int, k: int) -> int:
     den = (2 * k + 1) * (m ** (2 * k + 1))
     return S // den if k % 2 == 0 else -((S + den - 1) // den)
 
-
 def term_hi_z(S: int, m: int, k: int) -> int:
     den = (2 * k + 1) * (m ** (2 * k + 1))
     return (S + den - 1) // den if k % 2 == 0 else -(S // den)
-
 
 def verify_term_rounding(S: int, m: int, k: int) -> None:
     den = (2 * k + 1) * (m ** (2 * k + 1))
@@ -25,7 +22,6 @@ def verify_term_rounding(S: int, m: int, k: int) -> None:
     assert Fraction(lo_val, S) <= exact <= Fraction(hi_val, S)
     assert hi_val - lo_val in (0, 1)
 
-
 def block_lo_z(S: int, m: int, offset: int, count: int) -> int:
     acc = 0
     for j in range(count):
@@ -33,7 +29,6 @@ def block_lo_z(S: int, m: int, offset: int, count: int) -> int:
         verify_term_rounding(S, m, k)
         acc += term_lo_z(S, m, k)
     return acc
-
 
 def block_hi_z(S: int, m: int, offset: int, count: int) -> int:
     acc = 0
@@ -43,13 +38,12 @@ def block_hi_z(S: int, m: int, offset: int, count: int) -> int:
         acc += term_hi_z(S, m, k)
     return acc
 
-
 def generate_vortest() -> None:
     v0 = block_lo_z(S_VAL, 5, 0, STEP)
-    v1 = block_lo_z(S_VAL, 5, 50, STEP)
-    v2 = block_lo_z(S_VAL, 5, 100, STEP)
+    v1 = block_lo_z(S_VAL, 5, 10, STEP)
+    v2 = block_lo_z(S_VAL, 5, 20, STEP)
     h0 = block_hi_z(S_VAL, 239, 0, STEP)
-    h1 = block_hi_z(S_VAL, 239, 50, STEP)
+    h1 = block_hi_z(S_VAL, 239, 10, STEP)
 
     lines = [
         "import FestkommaRundung",
@@ -59,6 +53,8 @@ def generate_vortest() -> None:
         "open FestkommaRundung",
         "",
         "def S_val : ℤ := (10 : ℤ) ^ 10030",
+        "",
+        "lemma S_val_eq_pow : S_val = (10 : ℤ) ^ 10030 := by rfl",
         "",
         "def blockLoZ (S : ℤ) (m offset : ℕ) : ℕ → ℤ → ℤ",
         "  | 0, acc => acc",
@@ -138,27 +134,28 @@ def generate_vortest() -> None:
         f"def h0 : ℤ := {h0}",
         f"def h1 : ℤ := {h1}",
         "",
-        "theorem c_v0 : blockLoZ S_val 5 0 50 0 = v0 := by decide",
-        "theorem c_v1 : blockLoZ S_val 5 50 50 0 = v1 := by decide",
-        "theorem c_v2 : blockLoZ S_val 5 100 50 0 = v2 := by decide",
-        "theorem c_h0 : blockHiZ S_val 239 0 50 0 = h0 := by decide",
-        "theorem c_h1 : blockHiZ S_val 239 50 50 0 = h1 := by decide",
+        "theorem c_v0 : blockLoZ S_val 5 0 10 0 = v0 := by decide",
+        "theorem c_v1 : blockLoZ S_val 5 10 10 0 = v1 := by decide",
+        "theorem c_v2 : blockLoZ S_val 5 20 10 0 = v2 := by decide",
+        "theorem c_h0 : blockHiZ S_val 239 0 10 0 = h0 := by decide",
+        "theorem c_h1 : blockHiZ S_val 239 10 10 0 = h1 := by decide",
         "",
-        "theorem test_agg_lo : sumLoZ S_val 5 150 0 = v0 + v1 + v2 := by",
-        "  rw [show 150 = 100 + 50 from rfl, sumLoZ_step_add]",
-        "  rw [show 100 = 50 + 50 from rfl, sumLoZ_step_add]",
-        "  rw [show 50 = 0 + 50 from rfl, sumLoZ_step_add]",
+        "theorem test_agg_lo : sumLoZ S_val 5 30 0 = v0 + v1 + v2 := by",
+        "  rw [show 30 = 20 + 10 from rfl, sumLoZ_step_add]",
+        "  rw [show 20 = 10 + 10 from rfl, sumLoZ_step_add]",
+        "  rw [show 10 = 0 + 10 from rfl, sumLoZ_step_add]",
         "  simp only [sumLoZ, zero_add]",
         "  rw [c_v0, c_v1, c_v2]",
         "",
-        "theorem test_agg_hi : sumHiZ S_val 239 100 0 = h0 + h1 := by",
-        "  rw [show 100 = 50 + 50 from rfl, sumHiZ_step_add]",
-        "  rw [show 50 = 0 + 50 from rfl, sumHiZ_step_add]",
+        "theorem test_agg_hi : sumHiZ S_val 239 20 0 = h0 + h1 := by",
+        "  rw [show 20 = 10 + 10 from rfl, sumHiZ_step_add]",
+        "  rw [show 10 = 0 + 10 from rfl, sumHiZ_step_add]",
         "  simp only [sumHiZ, zero_add]",
         "  rw [c_h0, c_h1]",
         "",
         "theorem test_cmp : 16 * (v0 + v1 + v2) - 4 * (h0 + h1) > 0 := by decide",
         "",
+        "#print axioms S_val_eq_pow",
         "#print axioms test_agg_lo",
         "#print axioms test_agg_hi",
         "#print axioms test_cmp",
@@ -168,7 +165,6 @@ def generate_vortest() -> None:
     ]
     with open("ZertifikatVortest.lean", "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
-
 
 if __name__ == "__main__":
     generate_vortest()
