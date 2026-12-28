@@ -95,6 +95,17 @@ jobs:
           echo "Manifest exists."
           git rev-parse HEAD
 
+      - name: Generate high-precision certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f generate_cert.py
+          python3 generate_cert.py
+          test -s Zertifikat.lean
+
+          echo "Certificate generated successfully."
+
       - name: Build and verify with lean-action
         uses: leanprover/lean-action@v1
         with:
