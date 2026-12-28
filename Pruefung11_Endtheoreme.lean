@@ -1,0 +1,14 @@
+import QuadraturVollbeweis
+import ZertifikatVergleich
+
+-- Kontrolliert die exakte Abschlusskette ohne neue Voraussetzungen.
+#check ZertifikatVergleich.real_pi_in_zertifikat_intervall
+#check QuadraturVollbeweis.real_pi_instanz
+#check QuadraturVollbeweis.real_pi_teil_C_sicherheitskorridor_761
+#check QuadraturVollbeweis.real_pi_teil_D_sicherheitskorridor_10000
+#check QuadraturVollbeweis.real_pi_teil_E_archimedische_spirale_hoehensatz
+#print axioms ZertifikatVergleich.real_pi_in_zertifikat_intervall
+#print axioms QuadraturVollbeweis.real_pi_instanz
+#print axioms QuadraturVollbeweis.real_pi_teil_C_sicherheitskorridor_761
+#print axioms QuadraturVollbeweis.real_pi_teil_D_sicherheitskorridor_10000
+#print axioms QuadraturVollbeweis.real_pi_teil_E_archimedische_spirale_hoehensatz
