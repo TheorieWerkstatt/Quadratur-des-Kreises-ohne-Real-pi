@@ -1,22 +1,15 @@
 name = "QuadraturDesKreisesOhneRealPi"
 version = "0.1.0"
 
-defaultTargets = [
-  "MachinExakt",
-  "FestkommaRundung",
-  "QuadraturOhnePi",
-  "Zertifikat",
-  "ZertifikatBasis",
-  "ZertifikatHierarchieTest",
-  "ZertifikatVergleich",
-  "QuadraturVollbeweis",
-  "QuadraturHierarchie"
-]
+defaultTargets = ["Pruefung01_Machin"]
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.14.0"
+
+[[lean_lib]]
+name = "QuadraturDesKreisesOhneRealPi"
 
 [[lean_lib]]
 name = "MachinExakt"
@@ -44,3 +37,24 @@ name = "QuadraturVollbeweis"
 
 [[lean_lib]]
 name = "QuadraturHierarchie"
+
+[[lean_lib]]
+name = "Pruefung01_Machin"
+
+[[lean_lib]]
+name = "Pruefung02_Festkomma"
+
+[[lean_lib]]
+name = "Pruefung03_ZertifikatBasis"
+
+[[lean_lib]]
+name = "Pruefung04_QuadraturOhnePi"
+
+[[lean_lib]]
+name = "Pruefung05_Zertifikat"
+
+[[lean_lib]]
+name = "Pruefung06_ZertifikatVergleich"
+
+[[lean_lib]]
+name = "Pruefung07_Vollbeweis"
