@@ -17,7 +17,8 @@ jobs:
         run: |
           python3 - << 'EOF'
           import json
-          host = "https://" + "https://github.com"
+          s = chr(47)
+          host = "https:" + s + s + "github.com" + s
           pkgs = [
               ("batteries", "leanprover-community", "leanprover-community/batteries", "8d6c853f11a5172efa0e96b9f2be1a83d861cdd9", "v4.14.0", True, "lakefile.toml"),
               ("Qq", "leanprover-community", "leanprover-community/quote4", "303b23fbcea94ac4f96e590c1cad6618fd4f5f41", "v4.14.0", True, "lakefile.toml"),
