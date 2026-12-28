@@ -1,5 +1,5 @@
 import Mathlib.Data.Real.Basic
-import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Data.Real.Sqrt
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
