@@ -17,14 +17,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify toolchain and Lake manifest
+      - name: Verify Lean toolchain
         shell: bash
         run: |
           set -euo pipefail
           test -f lean-toolchain
           cat lean-toolchain
-          ls -l lake-manifest.json
-          git ls-files lake-manifest.json
+
+      - name: Install Elan and generate lake-manifest.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -sSfL \
+            https://githubusercontent.com \
+            -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain leanprover/lean4:v4.14.0
+          rm -f elan-init.sh
+          "$HOME/.elan/bin/lake" update
           test -s lake-manifest.json
 
       - name: Set up Python
