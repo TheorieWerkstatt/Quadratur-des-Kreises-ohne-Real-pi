@@ -3,7 +3,7 @@
   "packagesDir": ".lake/packages",
   "packages": [
     {
-      "url": "https://github.com/leanprover-community/batteries",
+      "url": "https://github.com",
       "type": "git",
       "subDir": null,
       "scope": "leanprover-community",
@@ -15,7 +15,7 @@
       "configFile": "lakefile.toml"
     },
     {
-      "url": "https://github.com/leanprover-community/quote4",
+      "url": "https://github.com",
       "type": "git",
       "subDir": null,
       "scope": "leanprover-community",
@@ -27,7 +27,7 @@
       "configFile": "lakefile.toml"
     },
     {
-      "url": "https://github.com/leanprover-community/aesop",
+      "url": "https://github.com",
       "type": "git",
       "subDir": null,
       "scope": "leanprover-community",
@@ -39,7 +39,7 @@
       "configFile": "lakefile.toml"
     },
     {
-      "url": "https://github.com/leanprover-community/ProofWidgets4",
+      "url": "https://github.com",
       "type": "git",
       "subDir": null,
       "scope": "leanprover-community",
@@ -51,7 +51,7 @@
       "configFile": "lakefile.lean"
     },
     {
-      "url": "https://github.com/leanprover/lean4-cli",
+      "url": "https://github.com",
       "type": "git",
       "subDir": null,
       "scope": "leanprover",
@@ -63,7 +63,7 @@
       "configFile": "lakefile.toml"
     },
     {
-      "url": "https://github.com/leanprover-community/import-graph",
+      "url": "https://github.com",
       "type": "git",
       "subDir": null,
       "scope": "leanprover-community",
@@ -75,7 +75,7 @@
       "configFile": "lakefile.toml"
     },
     {
-      "url": "https://github.com/leanprover-community/LeanSearchClient",
+      "url": "https://github.com",
       "type": "git",
       "subDir": null,
       "scope": "leanprover-community",
@@ -87,7 +87,7 @@
       "configFile": "lakefile.toml"
     },
     {
-      "url": "https://github.com/leanprover-community/plausible",
+      "url": "https://github.com",
       "type": "git",
       "subDir": null,
       "scope": "leanprover-community",
@@ -99,7 +99,7 @@
       "configFile": "lakefile.toml"
     },
     {
-      "url": "https://github.com/leanprover-community/mathlib4",
+      "url": "https://github.com",
       "type": "git",
       "subDir": null,
       "scope": "leanprover-community",
@@ -111,6 +111,6 @@
       "configFile": "lakefile.lean"
     }
   ],
-  "name": "Quadratur-des-Kreises-ohne-Real-pi",
+  "name": "QuadraturDesKreisesOhneRealPi",
   "lakeDir": ".lake"
 }
