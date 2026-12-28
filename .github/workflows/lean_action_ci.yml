@@ -20,8 +20,6 @@ jobs:
       - name: Verify toolchain configuration
         shell: bash
         run: |
-          pwd
-          ls -la
           test -f lean-toolchain
           cat lean-toolchain
 
@@ -58,54 +56,5 @@ jobs:
         uses: leanprover/lean-action@v1
         with:
           toolchain: leanprover/lean4:v4.14.0
-          use-github-cache: true
-          build-args: ""
-name: Lean 4 CI Verification
-
-on:
-  push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Generate high-precision certificate (Zertifikat.lean)
-        run: python3 generate_cert.py
-
-      - name: Install elan toolchain only
-        uses: leanprover/lean-action@v1
-        with:
-          auto-config: false
-          build: false
-          test: false
-          lint: false
-          mk_all-check: false
-          use-mathlib-cache: false
-          use-github-cache: false
-          check-reservoir-eligibility: false
-          leanchecker: false
-          lean4checker: false
-          lake-check: false
-          nanoda: false
-          axiom-audit: false
-
-      - name: Generate lake-manifest.json
-        run: lake update
-
-      - name: Build and verify Lean 4 proofs
-        uses: leanprover/lean-action@v1
-        with:
           use-github-cache: true
           build-args: ""
