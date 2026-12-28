@@ -6,6 +6,9 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 import Lean.Elab.Tactic.Omega
+import Mathlib.Data.Rat.Lemmas
+
+def projektInitialisiert : Bool := true
 
 /-
 Quadratur des Kreises – Konstruktive Verifikation (10.000 Stellen, ohne Real.pi)
