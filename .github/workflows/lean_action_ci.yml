@@ -46,38 +46,57 @@ jobs:
 
           echo "Omega import check passed."
 
-      - name: Ensure lake-manifest.json exists
+      - name: Install Elan and generate manifest
+        if: ${{ hashFiles('lake-manifest.json') == '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          echo "Downloading Elan release..."
+
+          gh release download \
+            --repo leanprover/elan \
+            --pattern "elan-x86_64-unknown-linux-gnu.tar.gz" \
+            --dir /tmp
+
+          test -s /tmp/elan-x86_64-unknown-linux-gnu.tar.gz
+
+          tar -xf \
+            /tmp/elan-x86_64-unknown-linux-gnu.tar.gz \
+            -C /tmp
+
+          test -x /tmp/elan-init
+
+          /tmp/elan-init -y \
+            --default-toolchain leanprover/lean4:v4.14.0
+
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+          lean --version
+          lake --version
+
+          echo "Generating Lake manifest..."
+          lake update
+
+          test -s lake-manifest.json
+
+          echo "Lake manifest generated successfully."
+
+      - name: Verify Lake manifest
         shell: bash
         run: |
           set -euo pipefail
 
-          if [ ! -s lake-manifest.json ]; then
-            echo "Generating Lake manifest..."
-
-            curl -fsSL \
-              "https://githubusercontent.com" \
-              -o /tmp/elan-init.sh
-
-            test -s /tmp/elan-init.sh
-            head -n 1 /tmp/elan-init.sh | grep -qx '#!/bin/sh'
-            sh -n /tmp/elan-init.sh
-
-            sh /tmp/elan-init.sh -y \
-              --default-toolchain leanprover/lean4:v4.14.0
-
-            export PATH="$HOME/.elan/bin:$PATH"
-            echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-            lean --version
-            lake --version
-
-            lake update
-          fi
-
           test -s lake-manifest.json
-          echo "Lake manifest verified."
+
+          echo "Manifest exists."
+          git rev-parse HEAD
 
       - name: Build and verify with lean-action
         uses: leanprover/lean-action@v1
         with:
           axiom-audit: true
+
