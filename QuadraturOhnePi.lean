@@ -10,6 +10,18 @@ open Real
 
 def projektInitialisiert : Bool := true
 
+-- Die Zertifikatsskala wird in kleinen Potenzbloecken dargestellt.
+private theorem blockSkala_eq :
+    (10 : ℕ) ^ (100 * 100) * 10 ^ 20 = 10 ^ 10020 := by
+  rw [← pow_add]
+  congr 1
+  omega
+
+private theorem blockSkala_pow_eq :
+    ((10 : ℕ) ^ 100) ^ 100 * 10 ^ 20 = 10 ^ 10020 := by
+  rw [← pow_mul]
+  exact blockSkala_eq
+
 structure QuadraturZertifikat where
   scale_pi : ℕ
   pi_lo_num : ℕ
@@ -17,7 +29,7 @@ structure QuadraturZertifikat where
   z_761 : ℕ
   z_10k : ℕ
   cert_pi_lo_pos : 0 < pi_lo_num
-  cert_scale_eq : scale_pi = 10 ^ 10020
+  cert_scale_eq : scale_pi = (10 ^ 100) ^ 100 * 10 ^ 20
   cert_761_unten : z_761 * 10 ^ (10020 - 761) ≤ 25 * pi_lo_num
   cert_761_oben : 25 * pi_hi_num ≤ (z_761 + 1) * 10 ^ (10020 - 761)
   cert_10k_unten : z_10k * 10 ^ 20 ≤ 25 * pi_lo_num
@@ -109,7 +121,7 @@ private lemma zertifikat_untere_grenze
   have hrhs : ((25 * cert.pi_lo_num : ℕ) : ℝ) / (10 : ℝ) ^ 10020 =
       25 * (cert.pi_lower : ℝ) := by
     dsimp [QuadraturZertifikat.pi_lower]
-    rw [cert.cert_scale_eq]
+    rw [cert.cert_scale_eq, blockSkala_pow_eq]
     push_cast
     ring
   rw [hlhs, hrhs] at hdiv
@@ -127,7 +139,7 @@ private lemma zertifikat_obere_grenze
   have hlhs : ((25 * cert.pi_hi_num : ℕ) : ℝ) / (10 : ℝ) ^ 10020 =
       25 * (cert.pi_upper : ℝ) := by
     dsimp [QuadraturZertifikat.pi_upper]
-    rw [cert.cert_scale_eq]
+    rw [cert.cert_scale_eq, blockSkala_pow_eq]
     push_cast
     ring
   have hrhs : (((z + 1) * 10 ^ (10020 - N) : ℕ) : ℝ) / (10 : ℝ) ^ 10020 =
