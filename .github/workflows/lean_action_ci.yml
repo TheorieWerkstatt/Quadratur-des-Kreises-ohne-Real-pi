@@ -15,7 +15,23 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Generate ZertifikatVortest.lean
-        run: python3 gen_vortest.py
+        run: |
+          set -euo pipefail
+          python3 gen_vortest.py
+          test -s ZertifikatVortest.lean
+
+      - name: Install Elan
+        run: |
+          set -euo pipefail
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Generate Lake manifest
+        run: |
+          set -euo pipefail
+          lake update
+          test -s lake-manifest.json
 
       - name: Build ZertifikatVortest
         uses: leanprover/lean-action@v1
