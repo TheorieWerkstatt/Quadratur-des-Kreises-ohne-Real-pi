@@ -106,20 +106,22 @@ theorem teil_B_kettenbruch_sprunggarantie :
   constructor <;> norm_num [pi_approx_1, pi_approx_2]
 
 -- ============================================================================
--- SYMBOLISCHE ZEHNERPOTENZ-ZERLEGUNGEN (Vermeidet 10.020-stellige Auswertung)
+-- ALLGEMEINE ZEHNERPOTENZ-KÜRZUNG (Vermeidet numerische Auswertung)
 -- ============================================================================
 
-private lemma pow_ten_761_split :
-    (10 : ℝ) ^ (10020 - 761) * (10 : ℝ) ^ 761 = (10 : ℝ) ^ 10020 := by
-  rw [← pow_add]
-  congr 1
-  omega
-
-private lemma pow_ten_10000_split :
-    (10 : ℝ) ^ (10020 - 10000) * (10 : ℝ) ^ 10000 = (10 : ℝ) ^ 10020 := by
-  rw [← pow_add]
-  congr 1
-  omega
+private lemma div_ten_pow_sub (z N : ℕ) (hN : N ≤ 10020) :
+    ((z * 10 ^ (10020 - N) : ℕ) : ℝ) / (10 : ℝ) ^ 10020 =
+      (z : ℝ) / (10 : ℝ) ^ N := by
+  have hpow :
+      (10 : ℝ) ^ 10020 =
+        (10 : ℝ) ^ (10020 - N) * (10 : ℝ) ^ N := by
+    rw [← pow_add, Nat.sub_add_cancel hN]
+  have hnonzero :
+      (10 : ℝ) ^ (10020 - N) ≠ 0 := by
+    positivity
+  push_cast
+  rw [hpow]
+  field_simp [hnonzero]
 -- ============================================================================
 -- TEIL C: Sicherheitskorridor für 761 Stellen (< 1 / (100 * 10^761) * d^2)
 -- ============================================================================
@@ -139,9 +141,8 @@ theorem teil_C_sicherheitskorridor_761
     have h_lhs : ((cert.z_761 * (10 ^ (10020 - 761)) : ℕ) : ℝ) / (10 : ℝ) ^ 10020 =
                  (cert.prozent_761_rat : ℝ) := by
       dsimp [QuadraturZertifikat.prozent_761_rat]
-      push_cast
-      rw [← pow_ten_761_split]
-      field_simp
+      simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Rat.cast_div, Rat.cast_natCast, Rat.cast_pow, Rat.cast_ofNat] using
+        div_ten_pow_sub cert.z_761 761 (by omega)
     have h_rhs : ((25 * cert.pi_lo_num : ℕ) : ℝ) / (10 : ℝ) ^ 10020 = 25 * (cert.pi_lower : ℝ) := by
       dsimp [QuadraturZertifikat.pi_lower]
       rw [cert.cert_scale_eq]
@@ -161,9 +162,9 @@ theorem teil_C_sicherheitskorridor_761
     have h_rhs : (((cert.z_761 + 1) * (10 ^ (10020 - 761)) : ℕ) : ℝ) / (10 : ℝ) ^ 10020 =
                  (cert.prozent_761_rat : ℝ) + 1 / ((10 : ℝ) ^ 761) := by
       dsimp [QuadraturZertifikat.prozent_761_rat]
-      push_cast
-      rw [← pow_ten_761_split]
-      field_simp
+      have h_eq := div_ten_pow_sub (cert.z_761 + 1) 761 (by omega)
+      push_cast at h_eq ⊢
+      rw [h_eq, add_div]
     rw [h_lhs, h_rhs] at h_div
     exact h_div
   have h_unten : (cert.prozent_761_rat : ℝ) ≤ 25 * pi_k.val := by linarith [pi_k.h_lower]
@@ -204,9 +205,8 @@ theorem teil_D_sicherheitskorridor_10000
     have h_lhs : ((cert.z_10k * (10 ^ (10020 - 10000)) : ℕ) : ℝ) / (10 : ℝ) ^ 10020 =
                  (cert.prozent_10k_rat : ℝ) := by
       dsimp [QuadraturZertifikat.prozent_10k_rat]
-      push_cast
-      rw [← pow_ten_10000_split]
-      field_simp
+      simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Rat.cast_div, Rat.cast_natCast, Rat.cast_pow, Rat.cast_ofNat] using
+        div_ten_pow_sub cert.z_10k 10000 (by omega)
     have h_rhs : ((25 * cert.pi_lo_num : ℕ) : ℝ) / (10 : ℝ) ^ 10020 = 25 * (cert.pi_lower : ℝ) := by
       dsimp [QuadraturZertifikat.pi_lower]
       rw [cert.cert_scale_eq]
@@ -226,9 +226,9 @@ theorem teil_D_sicherheitskorridor_10000
     have h_rhs : (((cert.z_10k + 1) * (10 ^ (10020 - 10000)) : ℕ) : ℝ) / (10 : ℝ) ^ 10020 =
                  (cert.prozent_10k_rat : ℝ) + 1 / ((10 : ℝ) ^ 10000) := by
       dsimp [QuadraturZertifikat.prozent_10k_rat]
-      push_cast
-      rw [← pow_ten_10000_split]
-      field_simp
+      have h_eq := div_ten_pow_sub (cert.z_10k + 1) 10000 (by omega)
+      push_cast at h_eq ⊢
+      rw [h_eq, add_div]
     rw [h_lhs, h_rhs] at h_div
     exact h_div
   have h_unten : (cert.prozent_10k_rat : ℝ) ≤ 25 * pi_k.val := by linarith [pi_k.h_lower]
@@ -288,4 +288,3 @@ theorem teil_E_archimedische_spirale_hoehensatz
 #print axioms teil_E_archimedische_spirale_hoehensatz
 
 end QuadraturOhnePi
-
