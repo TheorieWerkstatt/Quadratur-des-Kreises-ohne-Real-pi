@@ -1,0 +1,18 @@
+import QuadraturVollbeweis
+import ZertifikatVergleich
+import ZertifikatBasis
+
+-- Alle Namen muessen ueber die tatsaechliche Importkette verfuegbar sein.
+#check MachinExakt.pi_exact_interval_soundness
+#check FestkommaRundung.piLowerScaledZ_le
+#check FestkommaRundung.piUpperMachin_le_scaledZ
+#check ZertifikatBasis.sumLoZ_step_add
+#check ZertifikatBasis.sumHiZ_step_add
+#check ZertifikatDaten.meinZertifikat
+#check ZertifikatVergleich.cert_lo_lt_piLowerMachin
+#check ZertifikatVergleich.piUpperMachin_lt_cert_hi
+#check ZertifikatVergleich.real_pi_in_zertifikat_intervall
+#check QuadraturVollbeweis.real_pi_instanz
+#check QuadraturVollbeweis.real_pi_teil_C_sicherheitskorridor_761
+#check QuadraturVollbeweis.real_pi_teil_D_sicherheitskorridor_10000
+#check QuadraturVollbeweis.real_pi_teil_E_archimedische_spirale_hoehensatz
