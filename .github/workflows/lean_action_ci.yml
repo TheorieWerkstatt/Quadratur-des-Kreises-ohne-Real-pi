@@ -2,38 +2,18 @@ name: Lean Action CI
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Generate ZertifikatVortest.lean
-        run: |
-          set -euo pipefail
-          python3 gen_vortest.py
-          test -s ZertifikatVortest.lean
-
-      - name: Install Elan
-        run: |
-          set -euo pipefail
-          curl -sSfL https://elan.lean-lang.org/elan-init.sh \
-            | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-      - name: Generate Lake manifest
-        run: |
-          set -euo pipefail
-          lake update
-          test -s lake-manifest.json
-
-      - name: Build ZertifikatVortest
+      - name: Run lean-action
         uses: leanprover/lean-action@v1
         with:
-          build-args: ZertifikatVortest
+          build-args: "ZertifikatHierarchieTest"
