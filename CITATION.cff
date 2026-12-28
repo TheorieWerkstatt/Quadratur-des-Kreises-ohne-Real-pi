@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Wenn Sie diese formale Verifikation oder den Code verwenden, zitieren Sie sie bitte wie folgt."
+title: "Quadratur des Kreises – Konstruktive Verifikation (10.000 Stellen, ohne Real.pi)"
+type: software
+authors:
+  - family-names: "Duraku"
+    given-names: "Arton"
+    orcid: "https://orcid.org"
+date-released: 2026-12-27
+version: "1.0.0"
+license: "CC-BY-NC-4.0"
+repository-code: "https://github.com"
+keywords:
+  - "Lean 4"
+  - "Mathlib"
+  - "Formal Verification"
+  - "Squaring the Circle"
+  - "Quadratur des Kreises"
+  - "Constructive Mathematics"
+  - "Archimedean Spiral"

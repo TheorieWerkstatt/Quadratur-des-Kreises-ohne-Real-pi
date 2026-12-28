@@ -1,0 +1,9 @@
+/.lake
+/build
+lake-packages
+*.olean
+*.ilean
+*.trace
+__pycache__/
+*.py[cod]
+.DS_Store
