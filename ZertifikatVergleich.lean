@@ -2,7 +2,7 @@ import Zertifikat
 import FestkommaRundung
 
 /-
-Teilblock 2 (Stufe 2b): Vollständige Auswertung und Zertifikat-Vergleich (10.020 Stellen).
+Teilblock 2 (Kontrollierter Test): Vollständige Auswertung und Zertifikat-Vergleich (10.020 Stellen).
 Verbindet die bestehende Zertifikat-Schnittstelle (`ZertifikatDaten`), die
 parametrisierte Festkomma-Rundung (`FestkommaRundung`) und die exakten
 Machin-Schranken (`MachinExakt`), um `meinZertifikat.pi_lower < Real.pi < meinZertifikat.pi_upper`
@@ -20,7 +20,7 @@ def S_val : ℤ := (10 : ℤ) ^ 10030
 
 lemma S_val_pos : 0 < S_val := by
   unfold S_val
-  positivity
+  exact pow_pos (by norm_num) 10030
 
 lemma scale_split :
     (10 : ℤ) ^ 10030 = (10 : ℤ) ^ 10020 * (10 : ℤ) ^ 10 := by
@@ -38,7 +38,7 @@ lemma scaled_cert_div_eq (num : ℤ) :
     unfold scale_pi_val
     push_cast
     rfl
-  have h10 : ((10 : ℚ) ^ 10) ≠ 0 := by positivity
+  have h10 : ((10 : ℚ) ^ 10) ≠ 0 := pow_ne_zero 10 (by norm_num)
   rw [hS, hsc]
   push_cast
   exact mul_div_mul_right (num : ℚ) ((10 : ℚ) ^ 10020) h10
@@ -133,12 +133,14 @@ lemma piUpperScaledZ_eq_fast :
     exact sumLoZ_eq_multiBlockLoZ S_val 239 100 21 (blockLoZ S_val 239 2100 16 0)
   rw [h1, h2]
 
-/-- Flache Kernel-Auswertung (Untergrenze) -/
+/-- Kontrollierte Kernel-Auswertung der Untergrenze (`maxRecDepth 4096`) -/
+set_option maxRecDepth 4096 in
 theorem cert_lo_lt_machin_fast :
     pi_lo_num_val * (10 : ℤ) ^ 10 < piLowerFastZ := by
   decide
 
-/-- Flache Kernel-Auswertung (Obergrenze) -/
+/-- Kontrollierte Kernel-Auswertung der Obergrenze (`maxRecDepth 4096`) -/
+set_option maxRecDepth 4096 in
 theorem machin_fast_lt_cert_hi :
     piUpperFastZ < pi_hi_num_val * (10 : ℤ) ^ 10 := by
   decide
@@ -192,6 +194,14 @@ theorem real_pi_in_zertifikat_intervall :
   have h_hi_q : (piUpperMachin N1_cert N2_cert : ℝ) < (meinZertifikat.pi_upper : ℝ) := by
     exact_mod_cast piUpperMachin_lt_cert_hi
   exact ⟨lt_trans h_lo_q h_lo_ex, lt_trans h_hi_ex h_hi_q⟩
+
+#check cert_lo_lt_machin_fast
+#check machin_fast_lt_cert_hi
+#check cert_lo_lt_machin_scaled
+#check machin_scaled_lt_cert_hi
+#check cert_lo_lt_piLowerMachin
+#check piUpperMachin_lt_cert_hi
+#check real_pi_in_zertifikat_intervall
 
 #print axioms cert_lo_lt_machin_fast
 #print axioms machin_fast_lt_cert_hi
