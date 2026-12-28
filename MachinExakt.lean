@@ -65,29 +65,31 @@ lemma arctan_sub_partial_sum_integral (x : ℝ) (K : ℕ) :
     have h_sum : HasDerivAt
         (fun u => ∑ k ∈ range K, ((-1 : ℝ) ^ k * u ^ (2 * k + 1)) / (2 * k + 1 : ℝ))
         (∑ k ∈ range K, (-t ^ 2) ^ k) t := by
-      have h_each : ∀ k ∈ range K,
-          HasDerivAt (fun u => ((-1 : ℝ) ^ k * u ^ (2 * k + 1)) / (2 * k + 1 : ℝ)) ((-t ^ 2) ^ k) t := by
-        intro k _
-        have hp := hasDerivAt_pow (2 * k + 1) t
-        have hc := (hp.const_mul ((-1 : ℝ) ^ k)).div_const ((2 * k + 1 : ℕ) : ℝ)
+      induction K with
+      | zero =>
+        simpa using hasDerivAt_const t (0 : ℝ)
+      | succ K ih =>
+        simp only [sum_range_succ]
+        refine ih.add ?_
+        have hp := hasDerivAt_pow (2 * K + 1) t
+        have hc := (hp.const_mul ((-1 : ℝ) ^ K)).div_const ((2 * K + 1 : ℕ) : ℝ)
         convert hc using 1
         · ext u; push_cast; ring
-        · have hk_ne : ((2 * k + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+        · have hk_ne : ((2 * K + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
           push_cast
-          calc (-t ^ 2) ^ k
-            _ = (-1 : ℝ) ^ k * (t ^ 2) ^ k := by rw [neg_eq_neg_one_mul, mul_pow]
-            _ = (-1 : ℝ) ^ k * t ^ (2 * k) := by rw [← pow_mul]
-            _ = ((-1 : ℝ) ^ k * ((2 * k + 1 : ℝ) * t ^ (2 * k))) / (2 * k + 1 : ℝ) := by
+          calc (-t ^ 2) ^ K
+            _ = (-1 : ℝ) ^ K * (t ^ 2) ^ K := by rw [neg_eq_neg_one_mul, mul_pow]
+            _ = (-1 : ℝ) ^ K * t ^ (2 * K) := by rw [← pow_mul]
+            _ = ((-1 : ℝ) ^ K * ((2 * K + 1 : ℝ) * t ^ (2 * K))) / (2 * K + 1 : ℝ) := by
                   field_simp [hk_ne]
-      exact HasDerivAt.fun_sum h_each
+                  ring
     convert h_atan.sub h_sum using 1
     have h_pos_denom : (1 : ℝ) + t ^ 2 ≠ 0 := ne_of_gt (add_pos_of_pos_of_nonneg zero_lt_one (sq_nonneg t))
     have h_alg := geom_alt_identity t K
     have h_pow_rel : (-t ^ 2) ^ K = (-1 : ℝ) ^ K * t ^ (2 * K) := by
       rw [neg_eq_neg_one_mul, mul_pow, ← pow_mul]
-    rw [div_sub, mul_comm (1 + t ^ 2), h_alg, h_pow_rel]
-    · ring
-    · exact h_pos_denom
+    field_simp [h_pos_denom]
+    linear_combination -h_alg + h_pow_rel * (1 + t ^ 2)
   have h_cont : Continuous (fun t : ℝ => (-1 : ℝ) ^ K * (t ^ (2 * K) / (1 + t ^ 2))) := by
     apply Continuous.mul continuous_const
     apply Continuous.div (continuous_pow (2 * K)) (continuous_const.add (continuous_pow 2))
@@ -97,6 +99,7 @@ lemma arctan_sub_partial_sum_integral (x : ℝ) (K : ℕ) :
   have h_zero : Real.arctan 0 - ∑ k ∈ range K, ((-1 : ℝ) ^ k * (0 : ℝ) ^ (2 * k + 1)) / (2 * k + 1 : ℝ) = 0 := by
     simp
   linarith
+
 lemma integral_remainder_pos (x : ℝ) (hx : x > 0) (K : ℕ) :
     ∫ t in (0 : ℝ)..x, t ^ (2 * K) / (1 + t ^ 2) > 0 := by
   apply integral_pos hx
