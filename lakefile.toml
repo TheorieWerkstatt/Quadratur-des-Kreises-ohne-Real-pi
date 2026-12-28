@@ -1,6 +1,6 @@
 name = "Quadratur-des-Kreises-ohne-Real-pi"
 version = "0.1.0"
-defaultTargets = ["ZertifikatHierarchieTest"]
+defaultTargets = ["QuadraturDesKreisesOhneRealPi"]
 
 [[require]]
 name = "mathlib"
@@ -8,19 +8,7 @@ scope = "leanprover-community"
 rev = "v4.14.0"
 
 [[lean_lib]]
-name = "MachinExakt"
-
-[[lean_lib]]
-name = "FestkommaRundung"
-
-[[lean_lib]]
-name = "QuadraturOhnePi"
-
-[[lean_lib]]
-name = "Zertifikat"
-
-[[lean_lib]]
-name = "ZertifikatBasis"
+name = "QuadraturDesKreisesOhneRealPi"
 
 [[lean_lib]]
 name = "ZertifikatHierarchieTest"
