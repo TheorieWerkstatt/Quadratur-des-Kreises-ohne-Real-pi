@@ -6,7 +6,8 @@ defaultTargets = [
   "QuadraturOhnePi",
   "Zertifikat",
   "MachinExakt",
-  "FestkommaRundung"
+  "FestkommaRundung",
+  "ZertifikatVergleich"
 ]
 
 [leanOptions]
@@ -29,6 +30,9 @@ name = "MachinExakt"
 
 [[lean_lib]]
 name = "FestkommaRundung"
+
+[[lean_lib]]
+name = "ZertifikatVergleich"
 
 [[lean_lib]]
 name = "QuadraturVollbeweis"
