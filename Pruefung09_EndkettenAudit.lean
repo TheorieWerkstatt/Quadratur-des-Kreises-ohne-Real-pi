@@ -1,0 +1,11 @@
+import Pruefung07_Abhaengigkeitskette
+import Pruefung08_IntervallKonsequenz
+import QuadraturVollbeweis
+
+-- Transitive Axiome der Endkette, nicht nur der direkten Beweisschritte.
+#print axioms ZertifikatDaten.meinZertifikat
+#print axioms Pruefung08.intervall_nichtleer
+#print axioms QuadraturVollbeweis.real_pi_instanz
+#print axioms QuadraturVollbeweis.real_pi_teil_C_sicherheitskorridor_761
+#print axioms QuadraturVollbeweis.real_pi_teil_D_sicherheitskorridor_10000
+#print axioms QuadraturVollbeweis.real_pi_teil_E_archimedische_spirale_hoehensatz
