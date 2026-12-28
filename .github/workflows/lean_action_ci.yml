@@ -4,9 +4,7 @@ on:
   push:
     branches:
       - "**"
-
   pull_request:
-
   workflow_dispatch:
 
 permissions:
@@ -21,7 +19,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify project configuration
+      - name: Verify project files
         shell: bash
         run: |
           set -euo pipefail
@@ -29,12 +27,40 @@ jobs:
           test -s lean-toolchain
           test -s lakefile.toml
           test -s lake-manifest.json
+          test -s generate_cert.py
           test -s MachinExakt.lean
           test -s Pruefung01_Machin.lean
 
+          echo "Required project files found."
+
+      - name: Verify Lake manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -s lake-manifest.json
+
           python3 -m json.tool lake-manifest.json > /dev/null
 
-          echo "Project configuration verified."
+          echo "Lake manifest verified."
+
+      - name: Verify Python version
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 --version
+
+      - name: Generate Lean certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 generate_cert.py
+
+          test -s Zertifikat.lean
+
+          echo "Zertifikat.lean successfully generated."
 
       - name: Build and verify Machin proofs
         uses: leanprover/lean-action@v1
