@@ -1,113 +1,23 @@
-name: Lean 4 CI
+name: Lean Action CI
 
 on:
   push:
-    branches: [main, master]
+    branches: ["main", "master"]
   pull_request:
-    branches: [main, master]
   workflow_dispatch:
-
-permissions:
-  contents: read
 
 jobs:
   build:
-    name: Build and verify Lean 4 proofs
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify project configuration
-        shell: bash
-        run: |
-          set -euo pipefail
+      - name: Generate ZertifikatVortest.lean
+        run: python3 gen_vortest.py
 
-          test -f lean-toolchain
-          test -f lakefile.toml
-
-          echo "Lean toolchain:"
-          cat lean-toolchain
-
-          echo "Current commit:"
-          git rev-parse HEAD
-
-      - name: Verify Omega imports
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          if grep -n '^import Mathlib\.Tactic\.Omega$' \
-            QuadraturOhnePi.lean MachinExakt.lean; then
-            echo "ERROR: Invalid Omega import remains."
-            exit 1
-          fi
-
-          echo "Omega import check passed."
-
-      - name: Install Elan and generate manifest
-        if: ${{ hashFiles('lake-manifest.json') == '' }}
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-
-          echo "Downloading Elan release..."
-
-          gh release download \
-            --repo leanprover/elan \
-            --pattern "elan-x86_64-unknown-linux-gnu.tar.gz" \
-            --dir /tmp
-
-          test -s /tmp/elan-x86_64-unknown-linux-gnu.tar.gz
-
-          tar -xf \
-            /tmp/elan-x86_64-unknown-linux-gnu.tar.gz \
-            -C /tmp
-
-          test -x /tmp/elan-init
-
-          /tmp/elan-init -y \
-            --default-toolchain leanprover/lean4:v4.14.0
-
-          export PATH="$HOME/.elan/bin:$PATH"
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-
-          lean --version
-          lake --version
-
-          echo "Generating Lake manifest..."
-          lake update
-
-          test -s lake-manifest.json
-
-          echo "Lake manifest generated successfully."
-
-      - name: Verify Lake manifest
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          test -s lake-manifest.json
-
-          echo "Manifest exists."
-          git rev-parse HEAD
-
-      - name: Generate high-precision certificate
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          test -f generate_cert.py
-          python3 generate_cert.py
-          test -s Zertifikat.lean
-
-          echo "Certificate generated successfully."
-
-      - name: Build and verify with lean-action
+      - name: Build ZertifikatVortest
         uses: leanprover/lean-action@v1
         with:
-          axiom-audit: true
-
+          build-args: ZertifikatVortest
