@@ -28,11 +28,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ELAN_HOST="https://githubusercontent.com"
-          ELAN_PATH="leanprover/elan/master/elan-init.sh"
-          curl --proto '=https' --tlsv1.2 -sSfL "https://${ELAN_HOST}/${ELAN_PATH}" -o elan-init.sh
+          ELAN_URL="https://lean-lang.org"
+          curl --fail --silent --show-error --location --output elan-init.sh "$ELAN_URL"
           sh elan-init.sh -y --default-toolchain leanprover/lean4:v4.14.0
           rm -f elan-init.sh
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lake" --version
           "$HOME/.elan/bin/lake" update
           test -s lake-manifest.json
 
