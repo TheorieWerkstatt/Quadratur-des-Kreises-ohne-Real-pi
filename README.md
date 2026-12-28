@@ -1,4 +1,4 @@
-[![Lean 4 CI Verification](https://github.com)](https://github.com)
+[![.github/workflows/lean_action_ci.yml](https://github.com/TheorieWerkstatt/Quadratur-des-Kreises-ohne-Real-pi/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/TheorieWerkstatt/Quadratur-des-Kreises-ohne-Real-pi/actions/workflows/lean_action_ci.yml)
 
 # Quadratur des Kreises – Konstruktive Verifikation (10.000 Stellen, ohne `Real.pi`)
 
