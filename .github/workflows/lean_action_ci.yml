@@ -4,9 +4,7 @@ on:
   push:
     branches:
       - "**"
-
   pull_request:
-
   workflow_dispatch:
 
 permissions:
@@ -26,49 +24,45 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "Checking repository files..."
-
           required_files=(
             "lean-toolchain"
             "lakefile.toml"
             "lake-manifest.json"
+            "generate_cert.py"
             "MachinExakt.lean"
             "FestkommaRundung.lean"
             "QuadraturOhnePi.lean"
-            "Zertifikat.lean"
             "ZertifikatBasis.lean"
             "ZertifikatHierarchieTest.lean"
             "ZertifikatVergleich.lean"
             "QuadraturVollbeweis.lean"
-            "ZertifikatVortest.lean"
             "Pruefung01_Machin.lean"
           )
 
-          missing=0
-
           for file in "${required_files[@]}"; do
-            if [ -s "$file" ]; then
-              echo "OK: $file"
-            else
+            if [ ! -s "$file" ]; then
               echo "ERROR: Missing or empty file: $file"
-              missing=1
+              exit 1
             fi
+            echo "OK: $file"
           done
-
-          if [ "$missing" -ne 0 ]; then
-            exit 1
-          fi
-
-          echo "All required project files found."
 
       - name: Verify Lake manifest
         shell: bash
         run: |
           set -euo pipefail
-
           python3 -m json.tool lake-manifest.json > /dev/null
 
-          echo "Lake manifest verified."
+      - name: Generate certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 generate_cert.py
+
+          test -s Zertifikat.lean
+
+          echo "Zertifikat.lean generated."
 
       - name: Verify Lean module imports
         shell: bash
@@ -88,7 +82,6 @@ jobs:
               "ZertifikatHierarchieTest",
               "ZertifikatVergleich",
               "QuadraturVollbeweis",
-              "ZertifikatVortest",
               "Pruefung01_Machin",
           ]
 
@@ -101,12 +94,10 @@ jobs:
               for line_number, line in enumerate(
                   text.splitlines(), start=1
               ):
-                  stripped = line.strip()
-
-                  if stripped == "import " + module:
+                  if line.strip() == "import " + module:
                       errors.append(
                           f"{path}:{line_number}: "
-                          f"module imports itself"
+                          "module imports itself"
                       )
 
           if errors:
