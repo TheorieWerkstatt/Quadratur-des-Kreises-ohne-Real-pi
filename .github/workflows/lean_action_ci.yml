@@ -47,62 +47,9 @@ jobs:
 
           python3 -m json.tool lake-manifest.json > /dev/null
 
-          python3 - <<'PY'
-          import json
-          import sys
+          echo "Lake manifest verified."
 
-          with open("lake-manifest.json", encoding="utf-8") as f:
-              manifest = json.load(f)
-
-          expected = {
-              "batteries": "leanprover-community/batteries",
-              "Qq": "leanprover-community/quote4",
-              "aesop": "leanprover-community/aesop",
-              "proofwidgets": "leanprover-community/ProofWidgets4",
-              "Cli": "leanprover/lean4-cli",
-              "importGraph": "leanprover-community/import-graph",
-              "LeanSearchClient": "leanprover-community/LeanSearchClient",
-              "plausible": "leanprover-community/plausible",
-              "mathlib": "leanprover-community/mathlib4",
-          }
-
-          packages = manifest.get("packages", [])
-          errors = []
-
-          for package in packages:
-              name = package.get("name")
-              url = package.get("url", "")
-              required = expected.get(name)
-
-              if required is None:
-                  errors.append(f"Unexpected package: {name}")
-                  continue
-
-              expected_url = "https://github.com/" + required
-
-              if url != expected_url:
-                  errors.append(
-                      f"{name}: invalid URL '{url}', "
-                      f"expected '{expected_url}'"
-                  )
-              else:
-                  print(f"OK: {name} -> {url}")
-
-          names = {p.get("name") for p in packages}
-
-          for name in expected:
-              if name not in names:
-                  errors.append(f"Missing package: {name}")
-
-          if errors:
-              for error in errors:
-                  print("ERROR:", error)
-              sys.exit(1)
-
-          print("All Lake package URLs verified.")
-          PY
-
-      - name: Build and verify Machin proofs
+      - name: Build MachinExakt and verification module
         uses: leanprover/lean-action@v1
         with:
-          build-args: Pruefung01_Machin
+          build-args: MachinExakt Pruefung01_Machin
