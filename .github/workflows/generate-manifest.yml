@@ -1,0 +1,40 @@
+name: Generate Lake Manifest
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Elan
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          curl --proto '=https' --tlsv1.2 -sSf \
+            https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            -o elan-init.sh
+
+          sh elan-init.sh -y \
+            --default-toolchain leanprover/lean4:v4.14.0
+
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Generate manifest
+        run: |
+          lake update
+          test -f lake-manifest.json
+
+      - name: Upload manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: lake-manifest
+          path: lake-manifest.json
