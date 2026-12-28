@@ -10,8 +10,7 @@ def machinTerm5 (k : ℕ) : ℚ :=
 def machinTerm239 (k : ℕ) : ℚ :=
   ((-1 : ℚ) ^ k) * 4 / ((2 * k + 1 : ℚ) * (239 : ℚ) ^ (2 * k + 1))
 
-def machinTerm (k : ℕ) : ℚ :=
-  machinTerm5 k - machinTerm239 k
+def machinTerm (k : ℕ) : ℚ := machinTerm5 k - machinTerm239 k
 
 def grp0 : ℚ :=
   machinTerm 0 + machinTerm 1 + machinTerm 2 + machinTerm 3 + machinTerm 4
@@ -21,7 +20,6 @@ def grp1 : ℚ :=
 
 def L0 : ℚ := 314159268 / 100000000
 def U0 : ℚ := 314159269 / 100000000
-
 def L1 : ℚ := -29 / 1000000000
 def U1 : ℚ := -28 / 1000000000
 
@@ -41,5 +39,4 @@ theorem agg_40 : L0 + L1 ≤ grp0 + grp1 ∧ grp0 + grp1 ≤ U0 + U1 := by
 #print axioms step_grp0
 #print axioms step_grp1
 #print axioms agg_40
-
 end QuadraturHierarchie
