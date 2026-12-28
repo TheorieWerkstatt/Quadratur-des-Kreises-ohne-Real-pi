@@ -90,9 +90,8 @@ lemma arctan_sub_partial_sum_integral (x : ℝ) (K : ℕ) :
     have h_pow_rel : (-t ^ 2) ^ K = (-1 : ℝ) ^ K * t ^ (2 * K) := by
       rw [neg_eq_neg_one_mul, mul_pow, ← pow_mul]
     field_simp [h_pos_denom]
-    have hexp : K * 2 = 2 * K := by omega
-    rw [hexp]
-    linear_combination -2 * h_alg + 2 * h_pow_rel
+    rw [← h_pow_rel]
+    nlinarith [h_alg]
   have h_cont : Continuous (fun t : ℝ => (-1 : ℝ) ^ K * (t ^ (2 * K) / (1 + t ^ 2))) := by
     apply Continuous.mul continuous_const
     apply Continuous.div (continuous_pow (2 * K)) (continuous_const.add (continuous_pow 2))
@@ -180,5 +179,14 @@ theorem pi_exact_interval_soundness (N1 N2 : ℕ) :
   dsimp [piLowerMachin, piUpperMachin]
   push_cast
   constructor <;> linarith
+
+#print axioms geom_alt_identity
+#print axioms arctan_sub_partial_sum_integral
+#print axioms integral_remainder_pos
+#print axioms partialSum_cast_eq
+#print axioms arctanInv_bounds
+#print axioms machin_pi_four
+#print axioms machin_pi_exact
+#print axioms pi_exact_interval_soundness
 
 end MachinExakt
