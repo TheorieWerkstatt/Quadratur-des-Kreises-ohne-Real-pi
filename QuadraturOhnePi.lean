@@ -103,7 +103,6 @@ theorem teil_B_kettenbruch_sprunggarantie :
     (25 * pi_approx_1 - 25 * pi_approx_2) = 25 / 791 := by
   intro pi_approx_1 pi_approx_2
   constructor <;> norm_num [pi_approx_1, pi_approx_2]
-
 -- ============================================================================
 -- TEIL C: Sicherheitskorridor für 761 Stellen (< 1 / (100 * 10^761) * d^2)
 -- ============================================================================
@@ -125,7 +124,7 @@ theorem teil_C_sicherheitskorridor_761
       dsimp [QuadraturZertifikat.prozent_761_rat]
       push_cast
       field_simp
-      norm_num
+      rw [mul_assoc, ← pow_add]
     have h_rhs : ((25 * cert.pi_lo_num : ℕ) : ℝ) / (10 : ℝ) ^ 10020 = 25 * (cert.pi_lower : ℝ) := by
       dsimp [QuadraturZertifikat.pi_lower]
       rw [cert.cert_scale_eq]
@@ -147,7 +146,7 @@ theorem teil_C_sicherheitskorridor_761
       dsimp [QuadraturZertifikat.prozent_761_rat]
       push_cast
       field_simp
-      norm_num
+      rw [mul_assoc, ← pow_add]
     rw [h_lhs, h_rhs] at h_div
     exact h_div
   have h_unten : (cert.prozent_761_rat : ℝ) ≤ 25 * pi_k.val := by linarith [pi_k.h_lower]
@@ -190,7 +189,7 @@ theorem teil_D_sicherheitskorridor_10000
       dsimp [QuadraturZertifikat.prozent_10k_rat]
       push_cast
       field_simp
-      norm_num
+      rw [mul_assoc, ← pow_add]
     have h_rhs : ((25 * cert.pi_lo_num : ℕ) : ℝ) / (10 : ℝ) ^ 10020 = 25 * (cert.pi_lower : ℝ) := by
       dsimp [QuadraturZertifikat.pi_lower]
       rw [cert.cert_scale_eq]
@@ -212,7 +211,7 @@ theorem teil_D_sicherheitskorridor_10000
       dsimp [QuadraturZertifikat.prozent_10k_rat]
       push_cast
       field_simp
-      norm_num
+      rw [mul_assoc, ← pow_add]
     rw [h_lhs, h_rhs] at h_div
     exact h_div
   have h_unten : (cert.prozent_10k_rat : ℝ) ≤ 25 * pi_k.val := by linarith [pi_k.h_lower]
@@ -272,3 +271,4 @@ theorem teil_E_archimedische_spirale_hoehensatz
 #print axioms teil_E_archimedische_spirale_hoehensatz
 
 end QuadraturOhnePi
+
