@@ -26,12 +26,14 @@ jobs:
 
       - name: Install Elan and generate lake-manifest.json
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          ELAN_URL="https://lean-lang.org"
-          curl --fail --silent --show-error --location --output elan-init.sh "$ELAN_URL"
-          sh elan-init.sh -y --default-toolchain leanprover/lean4:v4.14.0
-          rm -f elan-init.sh
+          gh release download --repo leanprover/elan --pattern "elan-x86_64-unknown-linux-gnu.tar.gz"
+          tar xf elan-x86_64-unknown-linux-gnu.tar.gz
+          ./elan-init -y --default-toolchain leanprover/lean4:v4.14.0
+          rm -f elan-init elan-x86_64-unknown-linux-gnu.tar.gz
           "$HOME/.elan/bin/lean" --version
           "$HOME/.elan/bin/lake" --version
           "$HOME/.elan/bin/lake" update
