@@ -24,25 +24,49 @@ jobs:
         run: |
           set -euo pipefail
 
-          test -s lean-toolchain
-          test -s lakefile.toml
-          test -s lake-manifest.json
-          test -s generate_cert.py
-          test -s MachinExakt.lean
-          test -s Pruefung01_Machin.lean
+          echo "Checking repository files..."
 
-          echo "Required project files found."
+          echo "Repository directory:"
+          pwd
+
+          echo "Files in repository root:"
+          ls -la
+
+          missing=0
+
+          required_files=(
+            "lean-toolchain"
+            "lakefile.toml"
+            "lake-manifest.json"
+            "generate_cert.py"
+            "MachinExakt.lean"
+            "Pruefung01_Machin.lean"
+          )
+
+          for file in "${required_files[@]}"; do
+            if [ -s "$file" ]; then
+              echo "OK: $file"
+            else
+              echo "ERROR: Missing or empty file: $file"
+              missing=1
+            fi
+          done
+
+          if [ "$missing" -ne 0 ]; then
+            echo "Project file verification FAILED."
+            exit 1
+          fi
+
+          echo "All required project files found."
 
       - name: Verify Lake manifest
         shell: bash
         run: |
           set -euo pipefail
 
-          test -s lake-manifest.json
-
           python3 -m json.tool lake-manifest.json > /dev/null
 
-          echo "Lake manifest verified."
+          echo "Lake manifest JSON syntax verified."
 
       - name: Verify Python version
         shell: bash
@@ -58,7 +82,10 @@ jobs:
 
           python3 generate_cert.py
 
-          test -s Zertifikat.lean
+          if [ ! -s Zertifikat.lean ]; then
+            echo "ERROR: Zertifikat.lean was not generated."
+            exit 1
+          fi
 
           echo "Zertifikat.lean successfully generated."
 
