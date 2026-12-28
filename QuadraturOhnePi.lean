@@ -122,6 +122,7 @@ private lemma div_ten_pow_sub (z N : ℕ) (hN : N ≤ 10020) :
   push_cast
   rw [hpow]
   field_simp [hnonzero]
+  all_goals ring
 -- ============================================================================
 -- TEIL C: Sicherheitskorridor für 761 Stellen (< 1 / (100 * 10^761) * d^2)
 -- ============================================================================
@@ -141,8 +142,8 @@ theorem teil_C_sicherheitskorridor_761
     have h_lhs : ((cert.z_761 * (10 ^ (10020 - 761)) : ℕ) : ℝ) / (10 : ℝ) ^ 10020 =
                  (cert.prozent_761_rat : ℝ) := by
       dsimp [QuadraturZertifikat.prozent_761_rat]
-      simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Rat.cast_div, Rat.cast_natCast, Rat.cast_pow, Rat.cast_ofNat] using
-        div_ten_pow_sub cert.z_761 761 (by omega)
+      simpa only [Rat.cast_div, Rat.cast_natCast, Rat.cast_pow, Rat.cast_ofNat] using
+        (div_ten_pow_sub cert.z_761 761 (by omega))
     have h_rhs : ((25 * cert.pi_lo_num : ℕ) : ℝ) / (10 : ℝ) ^ 10020 = 25 * (cert.pi_lower : ℝ) := by
       dsimp [QuadraturZertifikat.pi_lower]
       rw [cert.cert_scale_eq]
@@ -161,10 +162,14 @@ theorem teil_C_sicherheitskorridor_761
       ring
     have h_rhs : (((cert.z_761 + 1) * (10 ^ (10020 - 761)) : ℕ) : ℝ) / (10 : ℝ) ^ 10020 =
                  (cert.prozent_761_rat : ℝ) + 1 / ((10 : ℝ) ^ 761) := by
-      dsimp [QuadraturZertifikat.prozent_761_rat]
-      have h_eq := div_ten_pow_sub (cert.z_761 + 1) 761 (by omega)
-      push_cast at h_eq ⊢
-      rw [h_eq, add_div]
+      calc
+        (((cert.z_761 + 1) * (10 ^ (10020 - 761)) : ℕ) : ℝ) / (10 : ℝ) ^ 10020
+          = ((cert.z_761 + 1 : ℕ) : ℝ) / (10 : ℝ) ^ 761 :=
+              div_ten_pow_sub (cert.z_761 + 1) 761 (by omega)
+        _ = (cert.prozent_761_rat : ℝ) + 1 / ((10 : ℝ) ^ 761) := by
+              dsimp [QuadraturZertifikat.prozent_761_rat]
+              push_cast
+              ring
     rw [h_lhs, h_rhs] at h_div
     exact h_div
   have h_unten : (cert.prozent_761_rat : ℝ) ≤ 25 * pi_k.val := by linarith [pi_k.h_lower]
@@ -205,8 +210,8 @@ theorem teil_D_sicherheitskorridor_10000
     have h_lhs : ((cert.z_10k * (10 ^ (10020 - 10000)) : ℕ) : ℝ) / (10 : ℝ) ^ 10020 =
                  (cert.prozent_10k_rat : ℝ) := by
       dsimp [QuadraturZertifikat.prozent_10k_rat]
-      simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, Rat.cast_div, Rat.cast_natCast, Rat.cast_pow, Rat.cast_ofNat] using
-        div_ten_pow_sub cert.z_10k 10000 (by omega)
+      simpa only [Rat.cast_div, Rat.cast_natCast, Rat.cast_pow, Rat.cast_ofNat] using
+        (div_ten_pow_sub cert.z_10k 10000 (by omega))
     have h_rhs : ((25 * cert.pi_lo_num : ℕ) : ℝ) / (10 : ℝ) ^ 10020 = 25 * (cert.pi_lower : ℝ) := by
       dsimp [QuadraturZertifikat.pi_lower]
       rw [cert.cert_scale_eq]
@@ -225,10 +230,14 @@ theorem teil_D_sicherheitskorridor_10000
       ring
     have h_rhs : (((cert.z_10k + 1) * (10 ^ (10020 - 10000)) : ℕ) : ℝ) / (10 : ℝ) ^ 10020 =
                  (cert.prozent_10k_rat : ℝ) + 1 / ((10 : ℝ) ^ 10000) := by
-      dsimp [QuadraturZertifikat.prozent_10k_rat]
-      have h_eq := div_ten_pow_sub (cert.z_10k + 1) 10000 (by omega)
-      push_cast at h_eq ⊢
-      rw [h_eq, add_div]
+      calc
+        (((cert.z_10k + 1) * (10 ^ (10020 - 10000)) : ℕ) : ℝ) / (10 : ℝ) ^ 10020
+          = ((cert.z_10k + 1 : ℕ) : ℝ) / (10 : ℝ) ^ 10000 :=
+              div_ten_pow_sub (cert.z_10k + 1) 10000 (by omega)
+        _ = (cert.prozent_10k_rat : ℝ) + 1 / ((10 : ℝ) ^ 10000) := by
+              dsimp [QuadraturZertifikat.prozent_10k_rat]
+              push_cast
+              ring
     rw [h_lhs, h_rhs] at h_div
     exact h_div
   have h_unten : (cert.prozent_10k_rat : ℝ) ≤ 25 * pi_k.val := by linarith [pi_k.h_lower]
