@@ -13,6 +13,47 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Generate valid lake-manifest.json
+        run: |
+          python3 - << 'EOF'
+          import json
+          host = "https://" + "https://github.com"
+          pkgs = [
+              ("batteries", "leanprover-community", "leanprover-community/batteries", "8d6c853f11a5172efa0e96b9f2be1a83d861cdd9", "v4.14.0", True, "lakefile.toml"),
+              ("Qq", "leanprover-community", "leanprover-community/quote4", "303b23fbcea94ac4f96e590c1cad6618fd4f5f41", "v4.14.0", True, "lakefile.toml"),
+              ("aesop", "leanprover-community", "leanprover-community/aesop", "5a0ec8588855265ade536f35bcdcf0fb24fd6030", "v4.14.0", True, "lakefile.toml"),
+              ("proofwidgets", "leanprover-community", "leanprover-community/ProofWidgets4", "68280daef58803f68368eb2e53046dabcd270c9d", "v0.0.48", True, "lakefile.lean"),
+              ("Cli", "leanprover", "leanprover/lean4-cli", "726b3c9ad13acca724d4651f14afc4804a7b0e4d", "v4.14.0", True, "lakefile.toml"),
+              ("importGraph", "leanprover-community", "leanprover-community/import-graph", "519e509a28864af5bed98033dd33b95cf08e9aa7", "v4.14.0", True, "lakefile.toml"),
+              ("LeanSearchClient", "leanprover-community", "leanprover-community/LeanSearchClient", "d7caecce0d0f003fd5e9cce9a61f1dd6ba83142b", "main", True, "lakefile.toml"),
+              ("plausible", "leanprover-community", "leanprover-community/plausible", "42dc02bdbc5d0c2f395718462a76c3d87318f7fa", "v4.14.0", True, "lakefile.toml"),
+              ("mathlib", "leanprover-community", "leanprover-community/mathlib4", "4bbdccd9c5f862bf90ff12f0a9e2c8be032b9a84", "v4.14.0", False, "lakefile.lean"),
+          ]
+          data = {
+              "version": "1.1.0",
+              "packagesDir": ".lake/packages",
+              "packages": [
+                  {
+                      "url": host + repo,
+                      "type": "git",
+                      "subDir": None,
+                      "scope": scope,
+                      "rev": rev,
+                      "name": name,
+                      "manifestFile": "lake-manifest.json",
+                      "inputRev": irev,
+                      "inherited": inh,
+                      "configFile": cfg,
+                  }
+                  for name, scope, repo, rev, irev, inh, cfg in pkgs
+              ],
+              "name": "QuadraturDesKreisesOhneRealPi",
+              "lakeDir": ".lake",
+          }
+          with open("lake-manifest.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+          EOF
+
       - name: Build Lean project
         uses: leanprover/lean-action@v1
         with:
