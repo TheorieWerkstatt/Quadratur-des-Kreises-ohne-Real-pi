@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   verify:
-    name: Verify FestkommaRundung
+    name: Verify Lean Modules
     runs-on: ubuntu-latest
 
     steps:
@@ -30,6 +30,10 @@ jobs:
             "lake-manifest.json"
             "MachinExakt.lean"
             "FestkommaRundung.lean"
+            "ZertifikatBasis.lean"
+            "ZertifikatHierarchieTest.lean"
+            "QuadraturOhnePi.lean"
+            "ZertifikatVortest.lean"
           )
 
           for file in "${required_files[@]}"; do
@@ -37,7 +41,6 @@ jobs:
               echo "ERROR: Missing or empty file: $file"
               exit 1
             fi
-
             echo "OK: $file"
           done
 
@@ -45,9 +48,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           python3 -m json.tool lake-manifest.json > /dev/null
-
           echo "Lake manifest verified."
 
       - name: Verify Lean imports
@@ -62,6 +63,10 @@ jobs:
           modules = [
               "MachinExakt",
               "FestkommaRundung",
+              "ZertifikatBasis",
+              "ZertifikatHierarchieTest",
+              "QuadraturOhnePi",
+              "ZertifikatVortest",
           ]
 
           errors = []
@@ -86,7 +91,7 @@ jobs:
           print("No direct self-imports detected.")
           PY
 
-      - name: Build MachinExakt and FestkommaRundung
+      - name: Build selected Lean modules
         uses: leanprover/lean-action@v1
         with:
-          build-args: MachinExakt FestkommaRundung
+          build-args: MachinExakt FestkommaRundung ZertifikatBasis ZertifikatHierarchieTest QuadraturOhnePi ZertifikatVortest
