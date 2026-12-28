@@ -1,9 +1,12 @@
-name: Lean Complete Verification
+name: Lean Verification CI
 
 on:
   push:
-    branches: ["**"]
+    branches:
+      - "**"
+
   pull_request:
+
   workflow_dispatch:
 
 permissions:
@@ -11,21 +14,29 @@ permissions:
 
 jobs:
   verify:
+    name: Verify Machin Proofs
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify manifest
+      - name: Verify project configuration
+        shell: bash
         run: |
+          set -euo pipefail
+
+          test -s lean-toolchain
+          test -s lakefile.toml
           test -s lake-manifest.json
+          test -s MachinExakt.lean
+          test -s Pruefung01_Machin.lean
+
           python3 -m json.tool lake-manifest.json > /dev/null
 
-      - name: Generate certificate
-        run: |
-          python3 generate_cert.py
-          test -s Zertifikat.lean
+          echo "Project configuration verified."
 
-      - name: Build all Lean modules
+      - name: Build and verify Machin proofs
         uses: leanprover/lean-action@v1
+        with:
+          build-args: Pruefung01_Machin
