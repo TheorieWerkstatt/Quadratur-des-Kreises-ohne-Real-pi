@@ -23,6 +23,12 @@ lemma le_ceil_ediv_mul (a d : ℤ) (hd : 0 < d) :
   rw [hmul] at hdiv_mod
   omega
 
+/-- Hilfslemma für die lineare Bruchkombination der Machin-Schranken -/
+lemma scaled_comb_div (a b : ℤ) (s : ℚ) :
+    ((16 * a - 4 * b : ℤ) : ℚ) / s = 16 * ((a : ℚ) / s) - 4 * ((b : ℚ) / s) := by
+  push_cast
+  ring
+
 def termRat (m k : ℕ) : ℚ :=
   ((-1 : ℚ) ^ k) / (((2 * k + 1 : ℕ) : ℚ) * ((m : ℚ) ^ (2 * k + 1)))
 
@@ -42,62 +48,71 @@ def termHiZ (S : ℤ) (m k : ℕ) : ℤ :=
 
 lemma termLoZ_le_termRat (S : ℤ) (hS_pos : 0 < S) (m : ℕ) (hm : m > 0) (k : ℕ) :
     (termLoZ S m k : ℚ) / (S : ℚ) ≤ termRat m k := by
-  have hden_pos_z : (0 : ℤ) < ((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1)) := by
+  let den : ℤ := ((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1))
+  have hden_pos_z : (0 : ℤ) < den := by
+    dsimp [den]
     have h1 : (0 : ℤ) < ((2 * k + 1 : ℕ) : ℤ) := by exact_mod_cast (Nat.succ_pos (2 * k))
     have h2 : (0 : ℤ) < (m : ℤ) ^ (2 * k + 1) := pow_pos (by exact_mod_cast hm) (2 * k + 1)
     exact mul_pos h1 h2
-  have hden_pos_q : (0 : ℚ) < (((2 * k + 1 : ℕ) : ℚ) * ((m : ℚ) ^ (2 * k + 1))) := by
+  have hden_pos_q : (0 : ℚ) < (den : ℚ) := by
     exact_mod_cast hden_pos_z
   have hS : (0 : ℚ) < (S : ℚ) := by exact_mod_cast hS_pos
+  have hden_cast : (den : ℚ) = ((2 * k + 1 : ℕ) : ℚ) * ((m : ℚ) ^ (2 * k + 1)) := by
+    dsimp [den]
+    push_cast
+    ring
   dsimp [termLoZ, termRat]
+  change (if k % 2 = 0 then S / den else -((S + den - 1) / den) : ℤ) / (S : ℚ) ≤
+    ((-1 : ℚ) ^ k) / (((2 * k + 1 : ℕ) : ℚ) * ((m : ℚ) ^ (2 * k + 1)))
+  rw [← hden_cast]
   split_ifs with hk
   · have hsign : (-1 : ℚ) ^ k = 1 := Even.neg_one_pow (Nat.even_iff.mpr hk)
     rw [hsign, div_le_div_iff₀ hS hden_pos_q, one_mul]
-    have hdiv : (S / (((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1)))) *
-        (((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1))) ≤ S :=
-      Int.ediv_mul_le S (ne_of_gt hden_pos_z)
-    exact_mod_cast hdiv
+    have hdiv : (S / den) * den ≤ S := Int.ediv_mul_le S (ne_of_gt hden_pos_z)
+    have hdiv_q : (((S / den : ℤ) : ℚ) * (den : ℚ)) ≤ (S : ℚ) := by
+      exact_mod_cast hdiv
+    exact hdiv_q
   · have hodd : Odd k := Nat.odd_iff.mpr (by omega)
     have hsign : (-1 : ℚ) ^ k = -1 := Odd.neg_one_pow hodd
     rw [hsign, div_le_div_iff₀ hS hden_pos_q]
     push_cast
-    have hle : S ≤ ((S + (((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1))) - 1) /
-        (((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1)))) *
-        (((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1))) :=
-      le_ceil_ediv_mul S _ hden_pos_z
-    have hle_q : (S : ℚ) ≤ (((S + (((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1))) - 1) /
-        (((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1)))) : ℚ) *
-        (((2 * k + 1 : ℕ) : ℚ) * ((m : ℚ) ^ (2 * k + 1))) := by
+    have hle : S ≤ ((S + den - 1) / den) * den := le_ceil_ediv_mul S den hden_pos_z
+    have hle_q : (S : ℚ) ≤ (((S + den - 1) / den : ℤ) : ℚ) * (den : ℚ) := by
       exact_mod_cast hle
     linarith
 
 lemma termRat_le_termHiZ (S : ℤ) (hS_pos : 0 < S) (m : ℕ) (hm : m > 0) (k : ℕ) :
     termRat m k ≤ (termHiZ S m k : ℚ) / (S : ℚ) := by
-  have hden_pos_z : (0 : ℤ) < ((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1)) := by
+  let den : ℤ := ((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1))
+  have hden_pos_z : (0 : ℤ) < den := by
+    dsimp [den]
     have h1 : (0 : ℤ) < ((2 * k + 1 : ℕ) : ℤ) := by exact_mod_cast (Nat.succ_pos (2 * k))
     have h2 : (0 : ℤ) < (m : ℤ) ^ (2 * k + 1) := pow_pos (by exact_mod_cast hm) (2 * k + 1)
     exact mul_pos h1 h2
-  have hden_pos_q : (0 : ℚ) < (((2 * k + 1 : ℕ) : ℚ) * ((m : ℚ) ^ (2 * k + 1))) := by
+  have hden_pos_q : (0 : ℚ) < (den : ℚ) := by
     exact_mod_cast hden_pos_z
   have hS : (0 : ℚ) < (S : ℚ) := by exact_mod_cast hS_pos
+  have hden_cast : (den : ℚ) = ((2 * k + 1 : ℕ) : ℚ) * ((m : ℚ) ^ (2 * k + 1)) := by
+    dsimp [den]
+    push_cast
+    ring
   dsimp [termHiZ, termRat]
+  change ((-1 : ℚ) ^ k) / (((2 * k + 1 : ℕ) : ℚ) * ((m : ℚ) ^ (2 * k + 1))) ≤
+    (if k % 2 = 0 then (S + den - 1) / den else -(S / den) : ℤ) / (S : ℚ)
+  rw [← hden_cast]
   split_ifs with hk
   · have hsign : (-1 : ℚ) ^ k = 1 := Even.neg_one_pow (Nat.even_iff.mpr hk)
     rw [hsign, div_le_div_iff₀ hden_pos_q hS, one_mul]
-    have hle : S ≤ ((S + (((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1))) - 1) /
-        (((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1)))) *
-        (((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1))) :=
-      le_ceil_ediv_mul S _ hden_pos_z
-    exact_mod_cast hle
+    have hle : S ≤ ((S + den - 1) / den) * den := le_ceil_ediv_mul S den hden_pos_z
+    have hle_q : (S : ℚ) ≤ (((S + den - 1) / den : ℤ) : ℚ) * (den : ℚ) := by
+      exact_mod_cast hle
+    exact hle_q
   · have hodd : Odd k := Nat.odd_iff.mpr (by omega)
     have hsign : (-1 : ℚ) ^ k = -1 := Odd.neg_one_pow hodd
     rw [hsign, div_le_div_iff₀ hden_pos_q hS]
     push_cast
-    have hdiv : (S / (((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1)))) *
-        (((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1))) ≤ S :=
-      Int.ediv_mul_le S (ne_of_gt hden_pos_z)
-    have hdiv_q : ((S / (((2 * k + 1 : ℕ) : ℤ) * ((m : ℤ) ^ (2 * k + 1)))) : ℚ) *
-        (((2 * k + 1 : ℕ) : ℚ) * ((m : ℚ) ^ (2 * k + 1))) ≤ (S : ℚ) := by
+    have hdiv : (S / den) * den ≤ S := Int.ediv_mul_le S (ne_of_gt hden_pos_z)
+    have hdiv_q : (((S / den : ℤ) : ℚ) * (den : ℚ)) ≤ (S : ℚ) := by
       exact_mod_cast hdiv
     linarith
 
@@ -160,20 +175,23 @@ lemma piLowerScaledZ_le (S : ℤ) (hS_pos : 0 < S) (N1 N2 : ℕ) :
   have h1 := sumLoZ_le_partialSum S hS_pos 5 (by decide) (2 * N1) 0
   have h2 := partialSum_le_sumHiZ S hS_pos 239 (by decide) (2 * N2 + 1) 0
   simp only [Int.cast_zero, zero_div, zero_add] at h1 h2
-  dsimp [piLowerScaledZ, piLowerMachin, arctanInvLower, arctanInvUpper]
-  push_cast
-  linarith
+  unfold piLowerScaledZ piLowerMachin
+  rw [scaled_comb_div]
+  dsimp [arctanInvLower, arctanInvUpper]
+  linarith [h1, h2]
 
 lemma piUpperMachin_le_scaledZ (S : ℤ) (hS_pos : 0 < S) (N1 N2 : ℕ) :
     piUpperMachin N1 N2 ≤ (piUpperScaledZ S N1 N2 : ℚ) / (S : ℚ) := by
   have h1 := partialSum_le_sumHiZ S hS_pos 5 (by decide) (2 * N1 + 1) 0
   have h2 := sumLoZ_le_partialSum S hS_pos 239 (by decide) (2 * N2) 0
   simp only [Int.cast_zero, zero_div, zero_add] at h1 h2
-  dsimp [piUpperScaledZ, piUpperMachin, arctanInvLower, arctanInvUpper]
-  push_cast
-  linarith
+  unfold piUpperScaledZ piUpperMachin
+  rw [scaled_comb_div]
+  dsimp [arctanInvLower, arctanInvUpper]
+  linarith [h1, h2]
 
 #print axioms le_ceil_ediv_mul
+#print axioms scaled_comb_div
 #print axioms termLoZ_le_termRat
 #print axioms termRat_le_termHiZ
 #print axioms sumLoZ_le_partialSum
@@ -182,4 +200,3 @@ lemma piUpperMachin_le_scaledZ (S : ℤ) (hS_pos : 0 < S) (N1 N2 : ℕ) :
 #print axioms piUpperMachin_le_scaledZ
 
 end FestkommaRundung
-
