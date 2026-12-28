@@ -1,7 +1,7 @@
 name = "QuadraturDesKreisesOhneRealPi"
 version = "0.1.0"
 
-defaultTargets = ["MachinExakt", "Pruefung01_Machin"]
+defaultTargets = ["FestkommaRundung"]
 
 [[require]]
 name = "mathlib"
