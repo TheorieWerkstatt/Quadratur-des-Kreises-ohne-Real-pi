@@ -19,11 +19,11 @@ def grp0 : ℚ :=
 def grp1 : ℚ :=
   machinTerm 5 + machinTerm 6 + machinTerm 7 + machinTerm 8 + machinTerm 9
 
-def L0 : ℚ := 31415926535897 / 10000000000000
-def U0 : ℚ := 31415926535898 / 10000000000000
+def L0 : ℚ := 314159268 / 100000000
+def U0 : ℚ := 314159269 / 100000000
 
-def L1 : ℚ := -1 / 1000000000000000
-def U1 : ℚ :=  1 / 1000000000000000
+def L1 : ℚ := -29 / 1000000000
+def U1 : ℚ := -28 / 1000000000
 
 theorem step_grp0 : L0 ≤ grp0 ∧ grp0 ≤ U0 := by
   unfold L0 U0 grp0 machinTerm machinTerm5 machinTerm239
