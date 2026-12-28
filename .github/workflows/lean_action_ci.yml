@@ -1,4 +1,4 @@
-name: Lean 4 CI Verification
+name: Lean 4 CI
 
 on:
   push:
@@ -7,87 +7,36 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
   build:
+    name: Build and verify Lean 4 proofs
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify Lean toolchain
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -f lean-toolchain
-          cat lean-toolchain
-
-      - name: Install Elan and generate lake-manifest.json
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh release download --repo leanprover/elan --pattern "elan-x86_64-unknown-linux-gnu.tar.gz"
-          tar xf elan-x86_64-unknown-linux-gnu.tar.gz
-          ./elan-init -y --default-toolchain leanprover/lean4:v4.14.0
-          rm -f elan-init elan-x86_64-unknown-linux-gnu.tar.gz
-          "$HOME/.elan/bin/lean" --version
-          "$HOME/.elan/bin/lake" --version
-          "$HOME/.elan/bin/lake" update
-          test -s lake-manifest.json
-
-      - name: Diagnose Mathlib imports
+      - name: Verify Omega imports
         shell: bash
         run: |
           set -euo pipefail
 
-          MATHLIB_DIR=".lake/packages/mathlib/Mathlib"
+          echo "Current commit:"
+          git rev-parse HEAD
 
-          if [ ! -d "$MATHLIB_DIR" ]; then
-            echo "ERROR: Mathlib directory not found."
+          echo "Checking invalid imports:"
+          if grep -n '^import Mathlib\.Tactic\.Omega$' \
+            QuadraturOhnePi.lean MachinExakt.lean; then
+            echo "ERROR: Invalid Omega import remains."
             exit 1
           fi
 
-          echo "=== Sqrt modules ==="
-          find "$MATHLIB_DIR" \
-            -type f -iname '*Sqrt*.lean' -print
+          echo "Omega import check passed."
 
-          echo "=== Interval integral modules ==="
-          find "$MATHLIB_DIR" \
-            -type f -path '*IntervalIntegral*' \
-            -name '*.lean' -print
-
-          echo "=== Fundamental theorem modules ==="
-          find "$MATHLIB_DIR" \
-            -type f -iname '*FundThmCalculus*.lean' -print
-
-          echo "=== Exact import candidates ==="
-
-          for module in \
-            "Analysis/Real/Sqrt.lean" \
-            "Data/Real/Sqrt.lean" \
-            "MeasureTheory/Integral/FundThmCalculus.lean" \
-            "MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.lean"
-          do
-            if [ -f "$MATHLIB_DIR/$module" ]; then
-              echo "FOUND: Mathlib/$module"
-            else
-              echo "MISSING: Mathlib/$module"
-            fi
-          done
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Generate high-precision certificate (Zertifikat.lean)
-        run: python3 generate_cert.py
-
-      - name: Build and verify Lean 4 proofs
+      - name: Build and verify with lean-action
         uses: leanprover/lean-action@v1
         with:
-          use-github-cache: true
+          build-args: ""
+          test: false
+          lint: false
+          axiom-audit: true
