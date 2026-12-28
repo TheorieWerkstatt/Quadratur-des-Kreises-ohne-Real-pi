@@ -1,4 +1,4 @@
-name = "Quadratur-des-Kreises-ohne-Real-pi"
+name = "QuadraturDesKreisesOhneRealPi"
 version = "0.1.0"
 defaultTargets = ["QuadraturDesKreisesOhneRealPi"]
 
