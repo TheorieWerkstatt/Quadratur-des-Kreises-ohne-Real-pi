@@ -24,40 +24,21 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "Checking repository files..."
-
-          echo "Repository directory:"
-          pwd
-
-          echo "Files in repository root:"
-          ls -la
-
-          missing=0
-
           required_files=(
             "lean-toolchain"
             "lakefile.toml"
             "lake-manifest.json"
-            "generate_cert.py"
             "MachinExakt.lean"
             "Pruefung01_Machin.lean"
           )
 
           for file in "${required_files[@]}"; do
-            if [ -s "$file" ]; then
-              echo "OK: $file"
-            else
+            if [ ! -s "$file" ]; then
               echo "ERROR: Missing or empty file: $file"
-              missing=1
+              exit 1
             fi
+            echo "OK: $file"
           done
-
-          if [ "$missing" -ne 0 ]; then
-            echo "Project file verification FAILED."
-            exit 1
-          fi
-
-          echo "All required project files found."
 
       - name: Verify Lake manifest
         shell: bash
@@ -66,28 +47,60 @@ jobs:
 
           python3 -m json.tool lake-manifest.json > /dev/null
 
-          echo "Lake manifest JSON syntax verified."
+          python3 - <<'PY'
+          import json
+          import sys
 
-      - name: Verify Python version
-        shell: bash
-        run: |
-          set -euo pipefail
+          with open("lake-manifest.json", encoding="utf-8") as f:
+              manifest = json.load(f)
 
-          python3 --version
+          expected = {
+              "batteries": "leanprover-community/batteries",
+              "Qq": "leanprover-community/quote4",
+              "aesop": "leanprover-community/aesop",
+              "proofwidgets": "leanprover-community/ProofWidgets4",
+              "Cli": "leanprover/lean4-cli",
+              "importGraph": "leanprover-community/import-graph",
+              "LeanSearchClient": "leanprover-community/LeanSearchClient",
+              "plausible": "leanprover-community/plausible",
+              "mathlib": "leanprover-community/mathlib4",
+          }
 
-      - name: Generate Lean certificate
-        shell: bash
-        run: |
-          set -euo pipefail
+          packages = manifest.get("packages", [])
+          errors = []
 
-          python3 generate_cert.py
+          for package in packages:
+              name = package.get("name")
+              url = package.get("url", "")
+              required = expected.get(name)
 
-          if [ ! -s Zertifikat.lean ]; then
-            echo "ERROR: Zertifikat.lean was not generated."
-            exit 1
-          fi
+              if required is None:
+                  errors.append(f"Unexpected package: {name}")
+                  continue
 
-          echo "Zertifikat.lean successfully generated."
+              expected_url = "https://github.com/" + required
+
+              if url != expected_url:
+                  errors.append(
+                      f"{name}: invalid URL '{url}', "
+                      f"expected '{expected_url}'"
+                  )
+              else:
+                  print(f"OK: {name} -> {url}")
+
+          names = {p.get("name") for p in packages}
+
+          for name in expected:
+              if name not in names:
+                  errors.append(f"Missing package: {name}")
+
+          if errors:
+              for error in errors:
+                  print("ERROR:", error)
+              sys.exit(1)
+
+          print("All Lake package URLs verified.")
+          PY
 
       - name: Build and verify Machin proofs
         uses: leanprover/lean-action@v1
