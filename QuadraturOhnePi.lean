@@ -1,7 +1,7 @@
 import Mathlib
 
 set_option maxHeartbeats 0
-set_option maxRecDepth 4096
+set_option maxRecDepth 200000
 set_option exponentiation.threshold 256
 
 namespace QuadraturOhnePi
@@ -180,14 +180,14 @@ theorem teil_C_sicherheitskorridor_761
   intro approx_area true_area
   have hcert_lower : (cert.prozent_761_rat : ℝ) ≤
       25 * (cert.pi_lower : ℝ) := by
-    dsimp [QuadraturZertifikat.prozent_761_rat]
-    exact zertifikat_untere_grenze cert cert.z_761 761
-      (by omega) cert.cert_761_unten
+    simpa only [QuadraturZertifikat.prozent_761_rat, Rat.cast_div, Rat.cast_natCast, Rat.cast_pow, Rat.cast_ofNat] using
+      (zertifikat_untere_grenze cert cert.z_761 761
+        (by omega) cert.cert_761_unten)
   have hcert_upper : 25 * (cert.pi_upper : ℝ) ≤
       (cert.prozent_761_rat : ℝ) + 1 / (10 : ℝ) ^ 761 := by
-    dsimp [QuadraturZertifikat.prozent_761_rat]
-    exact zertifikat_obere_grenze cert cert.z_761 761
-      (by omega) cert.cert_761_oben
+    simpa only [QuadraturZertifikat.prozent_761_rat, Rat.cast_div, Rat.cast_natCast, Rat.cast_pow, Rat.cast_ofNat] using
+      (zertifikat_obere_grenze cert cert.z_761 761
+        (by omega) cert.cert_761_oben)
   have h_unten : (cert.prozent_761_rat : ℝ) ≤ 25 * pi_k.val := by
     linarith [pi_k.h_lower]
   have h_oben : 25 * pi_k.val <
@@ -208,18 +208,18 @@ theorem teil_D_sicherheitskorridor_10000
   intro approx_area true_area
   have hcert_lower : (cert.prozent_10k_rat : ℝ) ≤
       25 * (cert.pi_lower : ℝ) := by
-    dsimp [QuadraturZertifikat.prozent_10k_rat]
-    exact zertifikat_untere_grenze cert cert.z_10k 10000
-      (by omega)
-      (by simpa only [show 10020 - 10000 = 20 from rfl]
-        using cert.cert_10k_unten)
+    simpa only [QuadraturZertifikat.prozent_10k_rat, Rat.cast_div, Rat.cast_natCast, Rat.cast_pow, Rat.cast_ofNat] using
+      (zertifikat_untere_grenze cert cert.z_10k 10000
+        (by omega)
+        (by simpa only [show 10020 - 10000 = 20 from rfl]
+          using cert.cert_10k_unten))
   have hcert_upper : 25 * (cert.pi_upper : ℝ) ≤
       (cert.prozent_10k_rat : ℝ) + 1 / (10 : ℝ) ^ 10000 := by
-    dsimp [QuadraturZertifikat.prozent_10k_rat]
-    exact zertifikat_obere_grenze cert cert.z_10k 10000
-      (by omega)
-      (by simpa only [show 10020 - 10000 = 20 from rfl]
-        using cert.cert_10k_oben)
+    simpa only [QuadraturZertifikat.prozent_10k_rat, Rat.cast_div, Rat.cast_natCast, Rat.cast_pow, Rat.cast_ofNat] using
+      (zertifikat_obere_grenze cert cert.z_10k 10000
+        (by omega)
+        (by simpa only [show 10020 - 10000 = 20 from rfl]
+          using cert.cert_10k_oben))
   have h_unten : (cert.prozent_10k_rat : ℝ) ≤ 25 * pi_k.val := by
     linarith [pi_k.h_lower]
   have h_oben : 25 * pi_k.val <
