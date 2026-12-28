@@ -1,23 +1,11 @@
 name = "Quadratur-des-Kreises-ohne-Real-pi"
 version = "0.1.0"
-keywords = ["math"]
-
-defaultTargets = ["ZertifikatVortest"]
-
-[leanOptions]
-pp.unicode.fun = true
-autoImplicit = false
+defaultTargets = ["ZertifikatHierarchieTest"]
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.14.0"
-
-[[lean_lib]]
-name = "QuadraturOhnePi"
-
-[[lean_lib]]
-name = "Zertifikat"
 
 [[lean_lib]]
 name = "MachinExakt"
@@ -26,4 +14,13 @@ name = "MachinExakt"
 name = "FestkommaRundung"
 
 [[lean_lib]]
-name = "ZertifikatVortest"
+name = "QuadraturOhnePi"
+
+[[lean_lib]]
+name = "Zertifikat"
+
+[[lean_lib]]
+name = "ZertifikatBasis"
+
+[[lean_lib]]
+name = "ZertifikatHierarchieTest"
