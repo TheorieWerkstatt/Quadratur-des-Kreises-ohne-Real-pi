@@ -1,8 +1,8 @@
 import Mathlib
 
 set_option maxHeartbeats 0
-set_option maxRecDepth 200000
-set_option exponentiation.threshold 256
+set_option maxRecDepth 4096
+set_option exponentiation.threshold 0
 
 namespace QuadraturOhnePi
 
