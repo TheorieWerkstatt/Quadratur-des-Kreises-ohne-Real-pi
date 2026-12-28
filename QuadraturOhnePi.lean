@@ -14,8 +14,6 @@ def projektInitialisiert : Bool := true
 private theorem blockSkala_eq :
     (10 : ℕ) ^ (100 * 100) * 10 ^ 20 = 10 ^ 10020 := by
   rw [← pow_add]
-  congr 1
-  omega
 
 private theorem blockSkala_pow_eq :
     ((10 : ℕ) ^ 100) ^ 100 * 10 ^ 20 = 10 ^ 10020 := by
