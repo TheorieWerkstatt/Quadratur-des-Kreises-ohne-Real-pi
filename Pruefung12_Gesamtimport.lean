@@ -1,0 +1,10 @@
+import Pruefung07_Abhaengigkeitskette
+import Pruefung08_IntervallKonsequenz
+import Pruefung09_EndkettenAudit
+import Pruefung10_Zertifikatsfelder
+import Pruefung11_Endtheoreme
+
+-- Abschliessender Sammelimport: jeder Import muss aufloesbar sein.
+#check Pruefung08.intervall_nichtleer
+#print axioms Pruefung08.intervall_nichtleer
+#print axioms QuadraturVollbeweis.real_pi_teil_D_sicherheitskorridor_10000
