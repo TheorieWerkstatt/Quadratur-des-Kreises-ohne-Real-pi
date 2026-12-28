@@ -6,7 +6,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Omega
+import Lean.Elab.Tactic.Omega
 
 /-
 Formale Verifikation der Quadratur des Kreises in Lean 4 (Brückenmodul: Zirkelschlussfreie Pi-Schranken)
