@@ -2,10 +2,13 @@ name: Lean 4 CI
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   pull_request:
-    branches: [ main, master ]
+    branches: [main, master]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -16,15 +19,25 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Verify project configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -f lean-toolchain
+          test -f lakefile.toml
+
+          echo "Lean toolchain:"
+          cat lean-toolchain
+
+          echo "Current commit:"
+          git rev-parse HEAD
+
       - name: Verify Omega imports
         shell: bash
         run: |
           set -euo pipefail
 
-          echo "Current commit:"
-          git rev-parse HEAD
-
-          echo "Checking invalid imports:"
           if grep -n '^import Mathlib\.Tactic\.Omega$' \
             QuadraturOhnePi.lean MachinExakt.lean; then
             echo "ERROR: Invalid Omega import remains."
@@ -33,10 +46,38 @@ jobs:
 
           echo "Omega import check passed."
 
+      - name: Ensure lake-manifest.json exists
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [ ! -s lake-manifest.json ]; then
+            echo "Generating Lake manifest..."
+
+            curl -fsSL \
+              "https://githubusercontent.com" \
+              -o /tmp/elan-init.sh
+
+            test -s /tmp/elan-init.sh
+            head -n 1 /tmp/elan-init.sh | grep -qx '#!/bin/sh'
+            sh -n /tmp/elan-init.sh
+
+            sh /tmp/elan-init.sh -y \
+              --default-toolchain leanprover/lean4:v4.14.0
+
+            export PATH="$HOME/.elan/bin:$PATH"
+            echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+            lean --version
+            lake --version
+
+            lake update
+          fi
+
+          test -s lake-manifest.json
+          echo "Lake manifest verified."
+
       - name: Build and verify with lean-action
         uses: leanprover/lean-action@v1
         with:
-          build-args: ""
-          test: false
-          lint: false
           axiom-audit: true
