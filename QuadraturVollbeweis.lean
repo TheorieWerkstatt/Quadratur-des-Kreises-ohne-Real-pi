@@ -24,24 +24,65 @@ open MachinExakt
 open ZertifikatDaten
 open Finset
 
-/-- Schnelle rationale Auswertung von `arctanInvPartialSum m K` über binäre Halbierung -/
-lemma sum_range_split (f : ℕ → ℚ) (n : ℕ) :
-    ∑ k ∈ range (2 * n), f k = (∑ k ∈ range n, f k) + (∑ k ∈ range n, f (n + k)) := by
-  rw [two_mul, sum_range_add]
+/-- Schwanzrekursive Auswertung der Machin-Partialsumme -/
+def arctanInvSumTail (m : ℕ) : ℕ → ℚ → ℚ
+  | 0, acc => acc
+  | k + 1, acc =>
+      arctanInvSumTail m k
+        (acc + ((-1 : ℚ) ^ k) / (((2 * k + 1 : ℕ) : ℚ) * ((m : ℚ) ^ (2 * k + 1))))
+
+lemma arctanInvSumTail_eq (m K : ℕ) (acc : ℚ) :
+    arctanInvSumTail m K acc = acc + arctanInvPartialSum m K := by
+  induction K generalizing acc with
+  | zero =>
+    simp [arctanInvSumTail, arctanInvPartialSum]
+  | succ K ih =>
+    simp only [arctanInvSumTail, arctanInvPartialSum, sum_range_succ]
+    rw [ih]
+    ring
+
+lemma arctanInvPartialSum_eq_tail (m K : ℕ) :
+    arctanInvPartialSum m K = arctanInvSumTail m K 0 := by
+  rw [arctanInvSumTail_eq, zero_add]
+
+example :
+    arctanInvSumTail 5 10 0 =
+      arctanInvPartialSum 5 10 := by
+  exact (arctanInvPartialSum_eq_tail 5 10).symm
+
+def piLowerFast (N1 N2 : ℕ) : ℚ :=
+  16 * arctanInvSumTail 5 (2 * N1) 0 - 4 * arctanInvSumTail 239 (2 * N2 + 1) 0
+
+def piUpperFast (N1 N2 : ℕ) : ℚ :=
+  16 * arctanInvSumTail 5 (2 * N1 + 1) 0 - 4 * arctanInvSumTail 239 (2 * N2) 0
+
+lemma piLowerMachin_eq_fast (N1 N2 : ℕ) :
+    piLowerMachin N1 N2 = piLowerFast N1 N2 := by
+  simp only [piLowerMachin, piLowerFast, arctanInvLower, arctanInvUpper,
+    arctanInvPartialSum_eq_tail]
+
+lemma piUpperMachin_eq_fast (N1 N2 : ℕ) :
+    piUpperMachin N1 N2 = piUpperFast N1 N2 := by
+  simp only [piUpperMachin, piUpperFast, arctanInvLower, arctanInvUpper,
+    arctanInvPartialSum_eq_tail]
+
+lemma cert_lower_lt_machin_10k_rat :
+    meinZertifikat.pi_lower < piLowerMachin 3600 1058 := by
+  rw [piLowerMachin_eq_fast]
+  decide
+
+lemma machin_lt_cert_upper_10k_rat :
+    piUpperMachin 3600 1058 < meinZertifikat.pi_upper := by
+  rw [piUpperMachin_eq_fast]
+  decide
 
 lemma cert_lower_lt_machin_10k :
     (piLowerMachin 3600 1058 : ℝ) > (meinZertifikat.pi_lower : ℝ) := by
-  exact_mod_cast (by
-    dsimp [QuadraturZertifikat.pi_lower, meinZertifikat, scale_pi_val, pi_lo_num_val,
-      piLowerMachin, arctanInvLower, arctanInvUpper, arctanInvPartialSum]
-    norm_num : piLowerMachin 3600 1058 > meinZertifikat.pi_lower)
+  exact_mod_cast cert_lower_lt_machin_10k_rat
 
 lemma machin_lt_cert_upper_10k :
     (meinZertifikat.pi_upper : ℝ) > (piUpperMachin 3600 1058 : ℝ) := by
-  exact_mod_cast (by
-    dsimp [QuadraturZertifikat.pi_upper, meinZertifikat, scale_pi_val, pi_hi_num_val,
-      piUpperMachin, arctanInvLower, arctanInvUpper, arctanInvPartialSum]
-    norm_num : meinZertifikat.pi_upper > piUpperMachin 3600 1058)
+  exact_mod_cast machin_lt_cert_upper_10k_rat
 
 noncomputable def real_pi_instanz : KonstruktivesPi meinZertifikat where
   val := Real.pi
