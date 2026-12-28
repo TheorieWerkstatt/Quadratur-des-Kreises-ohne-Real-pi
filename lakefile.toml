@@ -7,7 +7,10 @@ defaultTargets = [
   "ZertifikatBasis",
   "ZertifikatHierarchieTest",
   "QuadraturOhnePi",
-  "ZertifikatVortest"
+  "ZertifikatVortest",
+  "Zertifikat",
+  "ZertifikatVergleich",
+  "QuadraturVollbeweis"
 ]
 
 [[require]]
@@ -17,30 +20,21 @@ rev = "v4.14.0"
 
 [[lean_lib]]
 name = "MachinExakt"
-
 [[lean_lib]]
 name = "FestkommaRundung"
-
 [[lean_lib]]
 name = "ZertifikatBasis"
-
 [[lean_lib]]
 name = "ZertifikatHierarchieTest"
-
 [[lean_lib]]
 name = "QuadraturOhnePi"
-
 [[lean_lib]]
 name = "ZertifikatVortest"
-
 [[lean_lib]]
 name = "Zertifikat"
-
 [[lean_lib]]
 name = "ZertifikatVergleich"
-
 [[lean_lib]]
 name = "QuadraturVollbeweis"
-
 [[lean_lib]]
 name = "Pruefung01_Machin"
