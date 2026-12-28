@@ -39,6 +39,46 @@ jobs:
           "$HOME/.elan/bin/lake" update
           test -s lake-manifest.json
 
+      - name: Diagnose Mathlib imports
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          MATHLIB_DIR=".lake/packages/mathlib/Mathlib"
+
+          if [ ! -d "$MATHLIB_DIR" ]; then
+            echo "ERROR: Mathlib directory not found."
+            exit 1
+          fi
+
+          echo "=== Sqrt modules ==="
+          find "$MATHLIB_DIR" \
+            -type f -iname '*Sqrt*.lean' -print
+
+          echo "=== Interval integral modules ==="
+          find "$MATHLIB_DIR" \
+            -type f -path '*IntervalIntegral*' \
+            -name '*.lean' -print
+
+          echo "=== Fundamental theorem modules ==="
+          find "$MATHLIB_DIR" \
+            -type f -iname '*FundThmCalculus*.lean' -print
+
+          echo "=== Exact import candidates ==="
+
+          for module in \
+            "Analysis/Real/Sqrt.lean" \
+            "Data/Real/Sqrt.lean" \
+            "MeasureTheory/Integral/FundThmCalculus.lean" \
+            "MeasureTheory/Integral/IntervalIntegral/FundThmCalculus.lean"
+          do
+            if [ -f "$MATHLIB_DIR/$module" ]; then
+              echo "FOUND: Mathlib/$module"
+            else
+              echo "MISSING: Mathlib/$module"
+            fi
+          done
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -47,19 +87,7 @@ jobs:
       - name: Generate high-precision certificate (Zertifikat.lean)
         run: python3 generate_cert.py
 
-      - name: Diagnose Mathlib imports
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "Real sqrt modules:"
-          find .lake/packages/mathlib/Mathlib -iname '*Sqrt*.lean' -print || true
-          echo "Interval integral modules:"
-          find .lake/packages/mathlib/Mathlib -path '*IntervalIntegral*' -name '*.lean' -print || true
-          echo "FundThmCalculus modules:"
-          find .lake/packages/mathlib/Mathlib -iname '*FundThmCalculus*.lean' -print || true
-
       - name: Build and verify Lean 4 proofs
         uses: leanprover/lean-action@v1
         with:
           use-github-cache: true
-          build-args: ""
