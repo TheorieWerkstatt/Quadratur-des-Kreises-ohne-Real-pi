@@ -1,0 +1,12 @@
+import Zertifikat
+import ZertifikatVergleich
+
+-- Transitive Axiom-Abhaengigkeiten der Zertifikats- und Vergleichskette.
+#print axioms ZertifikatDaten.meinZertifikat
+#print axioms ZertifikatVergleich.cert_lo_lt_machin_fast
+#print axioms ZertifikatVergleich.machin_fast_lt_cert_hi
+#print axioms ZertifikatVergleich.cert_lo_lt_machin_scaled
+#print axioms ZertifikatVergleich.machin_scaled_lt_cert_hi
+#print axioms ZertifikatVergleich.cert_lo_lt_piLowerMachin
+#print axioms ZertifikatVergleich.piUpperMachin_lt_cert_hi
+#print axioms ZertifikatVergleich.real_pi_in_zertifikat_intervall
