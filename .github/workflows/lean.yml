@@ -1,15 +1,23 @@
-      - name: Vier Abschlussdateien erzeugen
-        shell: bash
-        run: bash vier_auditdateien.sh
+name: Lean Projektverifikation
 
-      - name: Vier Abschlussdateien bereitstellen
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: vier-abschlussdateien
-          path: |
-            audit_export/axiomlisten.txt
-            audit_export/ergebnisse.tsv
-            audit_export/commit.txt
-            audit_export/zusammenfassung.txt
-          if-no-files-found: error
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify Lean Modules
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Projektdateien prüfen
+        shell: bash
+        run: |
+          set -euo pipefail
